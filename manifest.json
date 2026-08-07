@@ -1,0 +1,14 @@
+{
+    "manifest_version": 3,
+    "name": "LiveTranslate - Nanikore",
+    "version": "1.0",
+    "description": "A Chrome extension that translates videos on web pages in real-time.",
+    "action": {
+        "default_popup": "popup/popup.html",
+        "default_title": "LiveTranslate - Nanikore"
+    },
+    "host_permissions": [ "https://api.deepseek.com/*", "https://api.elevenlabs.io/*" ],
+    "permissions": [ "tabCapture", "offscreen", "storage", "activeTab", "scripting", "tabs" ],
+    "optional_host_permissions": [ "http://*/*", "https://*/*" ],
+    "update_url": "https://clients2.google.com/service/update2/crx"
+}

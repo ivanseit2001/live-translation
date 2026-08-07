@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Test Popup</title>
+	<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+	<div class="container">
+		<h1>Popup Test</h1>
+		<p>Simple test popup for the extension.</p>
+
+		<label for="text">Text:</label>
+		<textarea id="text" rows="4">Hello from the test popup!</textarea>
+
+		<div class="controls">
+			<button id="speak">Show text</button>
+			<button id="clear">Clear</button>
+		</div>
+
+		<div id="status" class="status">Ready</div>
+	</div>
+
+	<script src="popup.js"></script>
+</body>
+</html>
