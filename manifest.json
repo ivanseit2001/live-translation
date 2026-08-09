@@ -7,7 +7,7 @@
         "default_popup": "popup/popup.html",
         "default_title": "LiveTranslate - Nanikore"
     },
-    "host_permissions": [ "https://api.deepseek.com/*", "https://api.elevenlabs.io/*" ],
+    "host_permissions": [ "https://api.deepseek.com/*", "https://api.elevenlabs.io/*","https://openrouter.ai/api/*" ],
     "permissions": [ "tabCapture", "offscreen", "storage", "activeTab", "scripting", "tabs" ],
     "optional_host_permissions": [ "http://*/*", "https://*/*" ],
     "update_url": "https://clients2.google.com/service/update2/crx"
