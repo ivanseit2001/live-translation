@@ -18,10 +18,8 @@ export const DEFAULT_SETTINGS = {
 
   elevenlabsApiKey: "",
   elevenlabsModel: "scribe_v2",
-  openaiApiKey: "",
-  anthropicApiKey: "",
-  openaiModel: "gpt-4o-mini",
-  anthropicModel: "claude-haiku-4-5",
+  openrouterApiKey: "",
+  openrouterModel: "",
   whisperModel: "whisper-1",
 
   // Language
@@ -55,3 +53,27 @@ export const DEFAULT_SETTINGS = {
 };
 
 const VALID_PROVIDERS = new Set(["elevenlabs_openrouter", "openrouter_only"]);
+
+export function getSttProvider(settings) {
+  return settings.provider.split("_")[0];
+}
+
+export function getTranslationProvider(settings) {
+  return settings.provider.split("_")[1];
+}
+
+export async function saveSettings(partial) {
+  await chrome.storage.sync.set(partial);
+}
+//get update from session. Use default if session key not present
+export async function getSessionState() {
+  const { session } = await chrome.storage.session.get({ session: DEFAULT_SESSION });
+  return { ...DEFAULT_SESSION, ...session };
+}
+//update the session state
+export async function setSessionState(partial) {
+  const current = await getSessionState();
+  const next = { ...current, ...partial };
+  await chrome.storage.session.set({ session: next });
+  return next;
+}
