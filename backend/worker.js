@@ -10,30 +10,15 @@ chrome.runtime.onInstalled.addListener(() => {
 
 async function startCapture(requestedTabId) {
   const settings = await getSettings();
-
-  if (settings.provider === "elevenlabs_claude") {
-    if (!settings.anthropicApiKey) {
-      throw new Error("Claude (Anthropic) API key is required for translation. Add it in Options.");
-    }
-    if (!settings.elevenlabsApiKey) {
-      throw new Error("ElevenLabs API key is missing. Add it in Options, or switch to an OpenAI pipeline.");
-    }
-  } else if (settings.provider === "openai_claude") {
-    if (!settings.anthropicApiKey) {
-      throw new Error("Claude (Anthropic) API key is required for translation. Add it in Options.");
-    }
-    if (!settings.openaiApiKey) {
-      throw new Error("OpenAI API key is missing. Add it in Options.");
-    }
-  } else if (settings.provider === "openai_only") {
-    if (!settings.openaiApiKey) {
-      throw new Error("OpenAI API key is missing. Add it in Options (Whisper + GPT use the same key).");
-    }
-  } else {
-    throw new Error(
-      "Unknown pipeline. Choose ElevenLabs + Claude, OpenAI Whisper + Claude, or OpenAI only in Options."
-    );
+  //only provide elevenlabs_openrouter ai or openrouter ai only
+  //if (settings.provider === "elevenlabs_openrouter" || settings.provider === "openrouter") 
+  if (!settings.openrouterApiKey) {
+    throw new Error("OpenRouter API key is required for translation. Add it in Options.");
   }
+  if (!settings.elevenlabsApiKey) {
+    throw new Error("ElevenLabs API key is missing. Add it in Options, or switch to an OpenAI pipeline.");
+  }
+  
 
   const tabId = requestedTabId ?? (await getActiveTabId());
   if (tabId == null) throw new Error("No active tab found.");
