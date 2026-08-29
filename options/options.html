@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LiveTranslate - Friskription — Settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="brand-row">
+          <img src="../icons/icon128.png" alt="LiveTranslate - Friskription" width="56" height="56" />
+          <div>
+            <h1>LiveTranslate - Friskription</h1>
+            <p>API keys, sentence timing, and overlay appearance.</p>
+            <p class="credit">Developed by OsakaMcFrisk</p>
+          </div>
+        </div>
+      </header>
+
+      <form id="settingsForm">
+        <section class="card">
+          <h2>Pipeline &amp; API keys</h2>
+          <p class="help">
+            Choose who transcribes and who translates. OpenAI-only needs just one key
+            (Whisper + GPT). Claude pipelines need Anthropic plus an STT key.
+          </p>
+
+          <label class="field">
+            <span class="field-label">Pipeline</span>
+            <select id="provider">
+              <option value="openai_only">OpenAI only (Whisper + GPT)</option>
+              <option value="elevenlabs_claude">ElevenLabs (STT) + Claude (translate)</option>
+              <option value="openai_claude">OpenAI Whisper (STT) + Claude (translate)</option>
+            </select>
+            <span class="hint" id="providerHint"></span>
+          </label>
+
+          <div id="claudeFields" class="provider-block">
+            <label class="field">
+              <span class="field-label">Anthropic (Claude) API key — required for Claude pipelines</span>
+              <input type="password" id="anthropicApiKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." />
+              <span class="hint">
+                Create a key:
+                <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">API keys</a>
+                · Check usage:
+                <a href="https://console.anthropic.com/settings/usage" target="_blank" rel="noreferrer">Usage</a>
+                · Billing:
+                <a href="https://console.anthropic.com/settings/billing" target="_blank" rel="noreferrer">Billing</a>
+              </span>
+            </label>
+
+            <label class="field">
+              <span class="field-label">Claude model</span>
+              <input type="text" id="anthropicModel" placeholder="claude-haiku-4-5" />
+              <span class="hint">
+                Default: <code>claude-haiku-4-5</code>. Pick IDs from the
+                <a href="https://docs.anthropic.com/en/docs/about-claude/models" target="_blank" rel="noreferrer">Claude models list</a>
+                (also <code>claude-sonnet-4-5</code>, <code>claude-opus-4-5</code>).
+              </span>
+            </label>
+
+            <label class="field">
+              <span class="field-label">Claude monthly budget for estimates (USD, optional)</span>
+              <input type="number" id="claudeBudgetUsd" min="0" step="0.5" placeholder="0" />
+              <span class="hint">
+                Used only for a rough “minutes left” guess. Anthropic keys cannot report remaining balance to this extension.
+              </span>
+            </label>
+          </div>
+
+          <div id="elevenlabsFields" class="provider-block">
+            <label class="field">
+              <span class="field-label">ElevenLabs API key</span>
+              <input type="password" id="elevenlabsApiKey" autocomplete="off" spellcheck="false" placeholder="xi-..." />
+              <span class="hint">
+                Create a key:
+                <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noreferrer">API keys</a>
+                · Subscription / credits:
+                <a href="https://elevenlabs.io/app/subscription" target="_blank" rel="noreferrer">Subscription</a>
+                · STT docs:
+                <a href="https://elevenlabs.io/docs/overview/capabilities/speech-to-text" target="_blank" rel="noreferrer">Speech to Text</a>
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label">ElevenLabs STT model</span>
+              <input type="text" id="elevenlabsModel" placeholder="scribe_v2" />
+              <span class="hint">
+                Default: <code>scribe_v2</code>. See
+                <a href="https://elevenlabs.io/docs/overview/models" target="_blank" rel="noreferrer">ElevenLabs models</a>
+                and
+                <a href="https://elevenlabs.io/pricing" target="_blank" rel="noreferrer">pricing</a>
+                (STT ≈ 330 credits / audio minute on subscription plans).
+              </span>
+            </label>
+          </div>
+
+          <div id="openaiFields" class="provider-block is-hidden">
+            <label class="field">
+              <span class="field-label">OpenAI API key</span>
+              <input type="password" id="openaiApiKey" autocomplete="off" spellcheck="false" placeholder="sk-..." />
+              <span class="hint">
+                Create a key:
+                <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">API keys</a>
+                · Usage:
+                <a href="https://platform.openai.com/usage" target="_blank" rel="noreferrer">Usage</a>
+                · Billing:
+                <a href="https://platform.openai.com/account/billing" target="_blank" rel="noreferrer">Billing</a>
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label">Whisper model (speech-to-text)</span>
+              <input type="text" id="whisperModel" placeholder="whisper-1" />
+              <span class="hint">
+                Default: <code>whisper-1</code>. See
+                <a href="https://platform.openai.com/docs/guides/speech-to-text" target="_blank" rel="noreferrer">Speech to text guide</a>
+                and
+                <a href="https://platform.openai.com/docs/models" target="_blank" rel="noreferrer">models list</a>.
+              </span>
+            </label>
+            <label class="field" id="openaiTranslateModelField">
+              <span class="field-label">GPT model (translation)</span>
+              <input type="text" id="openaiModel" placeholder="gpt-4o-mini" />
+              <span class="hint">
+                Default: <code>gpt-4o-mini</code> (used by the OpenAI-only pipeline). See
+                <a href="https://platform.openai.com/docs/models" target="_blank" rel="noreferrer">models list</a>.
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label">OpenAI monthly budget for estimates (USD, optional)</span>
+              <input type="number" id="openaiBudgetUsd" min="0" step="0.5" placeholder="0" />
+              <span class="hint" id="openaiBudgetHint">
+                Used for a rough “minutes left” guess. Regular OpenAI keys cannot report remaining balance here.
+              </span>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-label">Target language</span>
+              <input type="text" id="targetLanguage" placeholder="English" />
+            </label>
+            <label class="field">
+              <span class="field-label">Source language</span>
+              <select id="sourceLanguage">
+                <option value="auto">Auto-detect</option>
+                <option value="en">English</option>
+                <option value="ja">Japanese</option>
+                <option value="ko">Korean</option>
+                <option value="zh">Chinese</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+                <option value="pt">Portuguese</option>
+                <option value="ru">Russian</option>
+                <option value="ar">Arabic</option>
+                <option value="hi">Hindi</option>
+                <option value="it">Italian</option>
+                <option value="vi">Vietnamese</option>
+                <option value="th">Thai</option>
+                <option value="id">Indonesian</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Sentence timing</h2>
+          <p class="help">
+            After speech dips into silence, the extension waits before transcribing
+            so the sentence can finish. Longer delay = more complete phrases, more lag.
+          </p>
+
+          <div class="grid-3">
+            <label class="field">
+              <span class="field-label">Silence delay (ms)</span>
+              <input type="number" id="silenceDelayMs" min="300" max="5000" step="50" />
+            </label>
+            <label class="field">
+              <span class="field-label">Min chunk (ms)</span>
+              <input type="number" id="minChunkMs" min="400" max="10000" step="100" />
+            </label>
+            <label class="field">
+              <span class="field-label">Max chunk (ms)</span>
+              <input type="number" id="maxChunkMs" min="3000" max="30000" step="500" />
+            </label>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="showOriginal" />
+            <span>Show original transcript under the translation</span>
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>Overlay display</h2>
+          <p class="help">
+            The subtitle overlay keeps only the latest lines (default 3) so the page does not flood.
+            Set background opacity to <strong>1.0</strong> for a solid black bar, or lower for a see-through look.
+          </p>
+
+          <div class="preview-wrap">
+            <div id="preview" class="preview">
+              <div class="preview-line">
+                <div class="preview-translation">Sample translated subtitle line</div>
+                <div class="preview-original">Original transcript sample</div>
+              </div>
+              <div class="preview-line">
+                <div class="preview-translation">Another line stays visible</div>
+                <div class="preview-original">前の発話の例</div>
+              </div>
+              <div class="preview-line">
+                <div class="preview-translation">Older lines disappear automatically</div>
+                <div class="preview-original">Older source text</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span class="field-label">Font size (px)</span>
+              <input type="number" id="fontSize" min="12" max="64" />
+            </label>
+            <label class="field">
+              <span class="field-label">Font color</span>
+              <input type="color" id="fontColor" />
+            </label>
+            <label class="field">
+              <span class="field-label">Background color</span>
+              <input type="color" id="backgroundColor" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label">
+              Background opacity
+              <span id="opacityValue" class="value-pill">0.72</span>
+            </span>
+            <input type="range" id="backgroundOpacity" min="0" max="1" step="0.01" />
+            <span class="hint">0 = fully transparent · 1 = 100% solid (e.g. solid black if background is black)</span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Font family</span>
+            <select id="fontFamily">
+              <option value="Georgia, 'Times New Roman', serif">Georgia (serif)</option>
+              <option value="'Palatino Linotype', Palatino, serif">Palatino (serif)</option>
+              <option value="'Trebuchet MS', 'Segoe UI', sans-serif">Trebuchet (sans)</option>
+              <option value="'Segoe UI', Tahoma, sans-serif">Segoe UI (sans)</option>
+              <option value="'Courier New', Courier, monospace">Courier (mono)</option>
+              <option value="system-ui, sans-serif">System UI</option>
+            </select>
+          </label>
+
+          <p class="hint" style="margin: 0 0 12px">
+            While translating, drag the subtitle box to move it, or drag the right edge to change width.
+            Layout is saved automatically.
+          </p>
+
+          <div class="grid-3">
+            <label class="field">
+              <span class="field-label">Position</span>
+              <select id="position">
+                <option value="bottom">Bottom (centered)</option>
+                <option value="top">Top (centered)</option>
+                <option value="custom">Custom (dragged on page)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Text align</span>
+              <select id="textAlign">
+                <option value="center">Center</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Max lines kept</span>
+              <input type="number" id="maxLines" min="1" max="8" />
+            </label>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span class="field-label">Width (% of screen)</span>
+              <input type="number" id="overlayWidth" min="20" max="98" step="0.1" />
+            </label>
+            <label class="field">
+              <span class="field-label">Edge offset (px)</span>
+              <input type="number" id="overlayOffset" min="0" max="200" />
+              <span class="hint">Used for Top / Bottom presets</span>
+            </label>
+            <label class="field">
+              <span class="field-label">Padding (px)</span>
+              <input type="number" id="padding" min="4" max="40" />
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-label">Line spacing (px)</span>
+              <input type="number" id="lineSpacing" min="0" max="32" />
+            </label>
+            <label class="field">
+              <span class="field-label">Corner radius (px)</span>
+              <input type="number" id="borderRadius" min="0" max="32" />
+            </label>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button type="submit" class="primary" id="saveBtn">Save settings</button>
+          <button type="button" class="ghost" id="resetBtn">Reset defaults</button>
+          <span id="saveStatus" class="save-status" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <div class="support-row">
+        <a
+          class="kofi-btn"
+          href="https://ko-fi.com/V5K021M201"
+          target="_blank"
+          rel="noreferrer"
+        >Support me on Ko-fi</a>
+      </div>
+
+      <footer class="page-credit">Developed by OsakaMcFrisk</footer>
+    </div>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

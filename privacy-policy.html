@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Friskription Privacy Policy</title>
+    <style>
+      :root {
+        --bg: #f4efe4;
+        --ink: #2b3038;
+        --muted: #5d6570;
+        --card: #fffdf8;
+        --line: rgba(43, 48, 56, 0.14);
+        --accent: #3a7ca5;
+        --stamp: #3a424d;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
+        color: var(--ink);
+        background:
+          radial-gradient(900px 420px at 10% -10%, rgba(58, 124, 165, 0.12), transparent 55%),
+          linear-gradient(180deg, #efe8d8 0%, var(--bg) 40%, #ebe4d6 100%);
+      }
+
+      .wrap {
+        width: min(820px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 40px 0 64px;
+      }
+
+      .hero {
+        text-align: center;
+        margin-bottom: 28px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border: 2px solid var(--stamp);
+        border-radius: 999px;
+        font-family: "Segoe UI", "Avenir Next", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--stamp);
+        margin-bottom: 14px;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        letter-spacing: -0.02em;
+      }
+
+      .lede {
+        margin: 0 auto;
+        max-width: 540px;
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.55;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 18px;
+        font-family: "Segoe UI", "Avenir Next", sans-serif;
+        font-size: 13px;
+      }
+
+      .meta span {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 12px;
+        color: var(--muted);
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px 24px;
+        margin-bottom: 16px;
+        box-shadow: 0 12px 30px rgba(43, 48, 56, 0.06);
+      }
+
+      h2 {
+        margin: 0 0 10px;
+        font-size: 1.35rem;
+      }
+
+      h3 {
+        margin: 18px 0 8px;
+        font-size: 1.05rem;
+      }
+
+      p,
+      li {
+        line-height: 1.6;
+        color: var(--ink);
+      }
+
+      p {
+        margin: 0 0 12px;
+      }
+
+      ul {
+        margin: 0 0 8px;
+        padding-left: 1.2em;
+      }
+
+      li + li {
+        margin-top: 6px;
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      .note {
+        border-left: 4px solid var(--accent);
+        padding: 10px 14px;
+        background: rgba(58, 124, 165, 0.08);
+        border-radius: 0 12px 12px 0;
+        color: var(--muted);
+        font-family: "Segoe UI", "Avenir Next", sans-serif;
+        font-size: 0.95rem;
+      }
+
+      .grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      @media (min-width: 720px) {
+        .grid.two {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .pill-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .pill-list li {
+        background: #f7f1e6;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+
+      footer {
+        margin-top: 28px;
+        text-align: center;
+        color: var(--muted);
+        font-family: "Segoe UI", "Avenir Next", sans-serif;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="badge">Privacy Policy</div>
+        <h1>Friskription</h1>
+        <p class="lede">
+          How Friskription handles data when it turns tab audio into live translated subtitles.
+        </p>
+        <div class="meta">
+          <span>Last updated: July 26, 2026</span>
+          <span>Developer: OsakaMcFrisk</span>
+          <span>Chrome extension</span>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Single purpose</h2>
+        <p>
+          Friskription’s only purpose is to capture audio from a browser tab you choose,
+          transcribe that audio, translate the transcript, and show the result as an on-page
+          subtitle overlay.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>What data is handled</h2>
+
+        <h3>Stored on your device</h3>
+        <ul>
+          <li>API keys you enter (ElevenLabs, OpenAI, and/or Anthropic)</li>
+          <li>Extension settings (language, overlay look, timing, optional budgets)</li>
+          <li>Temporary session status while capture is running</li>
+        </ul>
+        <p class="note">
+          These stay in your Chrome profile via extension storage. Friskription does not run its
+          own user accounts or Friskription backend for your settings.
+        </p>
+
+        <h3>Processed to provide the feature</h3>
+        <ul>
+          <li>Tab audio from the page you start capture on</li>
+          <li>Temporary speech transcripts generated from that audio</li>
+          <li>Translated subtitle text shown in the overlay</li>
+          <li>Basic tab info needed to keep the session attached to the right page</li>
+        </ul>
+
+        <h3>Optional support link</h3>
+        <p>
+          The extension may link to Ko-fi for tips. Clicking that opens Ko-fi in your browser.
+          Friskription does not collect payment card details.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Third-party services (your API keys)</h2>
+        <p>
+          Friskription is built around <strong>bring-your-own-key</strong>. Depending on your
+          pipeline, audio and/or text may be sent from your browser to:
+        </p>
+        <div class="grid two">
+          <ul class="pill-list">
+            <li><strong>ElevenLabs</strong> — speech-to-text</li>
+            <li><strong>OpenAI</strong> — Whisper speech-to-text, and optionally GPT translation</li>
+          </ul>
+          <ul class="pill-list">
+            <li><strong>Anthropic Claude</strong> — translation (Claude pipelines)</li>
+            <li>Only the services you configured</li>
+          </ul>
+        </div>
+        <p style="margin-top: 14px">
+          Those providers process data under their own policies. Friskription does not keep a
+          copy of your audio or transcripts on a Friskription server.
+        </p>
+        <ul>
+          <li><a href="https://elevenlabs.io/privacy-policy">ElevenLabs Privacy Policy</a></li>
+          <li><a href="https://openai.com/privacy">OpenAI Privacy Policy</a></li>
+          <li><a href="https://www.anthropic.com/privacy">Anthropic Privacy Policy</a></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>What we do not do</h2>
+        <ul>
+          <li>Sell your data</li>
+          <li>Use your data for advertising profiles</li>
+          <li>Use your data for creditworthiness or lending</li>
+          <li>Collect data unrelated to live translated subtitles</li>
+          <li>Require a Friskription account</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Permissions (why they exist)</h2>
+        <ul>
+          <li><strong>tabCapture / activeTab / tabs</strong> — capture and identify the tab you asked to translate</li>
+          <li><strong>offscreen</strong> — process captured audio outside the page</li>
+          <li><strong>scripting</strong> — inject and update the subtitle overlay only on the site you start (after you allow access)</li>
+          <li><strong>storage</strong> — save keys and settings on your device</li>
+          <li>
+            <strong>Host permissions</strong> for
+            <code>api.openai.com</code>, <code>api.anthropic.com</code>, and
+            <code>api.elevenlabs.io</code> — send transcription/translation requests only to those APIs
+          </li>
+          <li>
+            <strong>Optional site access</strong> — when you click Start, Chrome asks for access to
+            <em>that site’s origin only</em> so the overlay can appear. Friskription does not request
+            access to all websites at install time.
+          </li>
+        </ul>
+        <p class="note">
+          Friskription does not execute remotely hosted JavaScript as part of the extension.
+          Network requests are API calls for speech-to-text and translation.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Data retention</h2>
+        <ul>
+          <li>Local settings remain until you clear them, uninstall, or clear extension storage</li>
+          <li>Audio/transcripts are processed to generate subtitles and are not stored on a Friskription server</li>
+          <li>Third-party APIs may retain data under their own policies and your account settings with them</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Children’s privacy</h2>
+        <p>
+          Friskription is not directed at children under 13, and we do not knowingly collect
+          personal information from children.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Changes &amp; contact</h2>
+        <p>
+          If this policy changes in a meaningful way, the “Last updated” date will be revised and
+          the updated policy will be posted at this URL.
+        </p>
+        <p>
+          For privacy questions, contact the developer through the Chrome Web Store listing contact
+          email for Friskription, or via the project repository maintained by OsakaMcFrisk /
+          McFrisk-beep.
+        </p>
+      </section>
+
+      <footer>Developed by OsakaMcFrisk · Friskription</footer>
+    </div>
+  </body>
+</html>

@@ -1,9 +1,249 @@
-body{font-family:Segoe UI, Roboto, Arial, sans-serif;margin:0;padding:12px;background:#f7f7f8;color:#111}
-.container{width:300px}
-h1{font-size:18px;margin:0 0 8px}
-label{display:block;font-size:12px;margin-top:8px}
-textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #ddd;border-radius:4px}
-.controls{margin-top:8px;display:flex;gap:8px}
-button{flex:1;padding:8px;border-radius:4px;border:1px solid #bbb;background:#fff;cursor:pointer}
-button:hover{background:#f0f0f0}
-.status{margin-top:10px;font-size:12px;color:#555}
+:root {
+  --bg: #102226;
+  --bg-elev: #173035;
+  --ink: #f3f7f6;
+  --muted: #9bb0b4;
+  --accent: #3db8a7;
+  --accent-ink: #06221e;
+  --danger: #ff8f8f;
+  --idle: #7f9498;
+  --live: #5ddea8;
+  --busy: #f0c36a;
+  --err: #ff7b7b;
+  --radius: 12px;
+  --font: "Segoe UI", "Avenir Next", "Trebuchet MS", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 320px;
+  padding: 14px;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(61, 184, 167, 0.18), transparent 55%),
+    linear-gradient(165deg, #0d1c20 0%, #143033 55%, #0f2428 100%);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.header {
+  margin-bottom: 12px;
+}
+
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.status-card,
+.usage-card,
+.controls,
+.hints {
+  background: rgba(23, 48, 53, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.usage-main {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #d7fff7;
+  line-height: 1.35;
+}
+
+button.tiny {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+button.tiny:hover {
+  filter: brightness(1.1);
+}
+
+button.tiny:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.label {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--idle);
+}
+
+.badge.listening,
+.badge.live {
+  color: var(--accent-ink);
+  background: var(--live);
+}
+
+.badge.transcribing,
+.badge.translating,
+.badge.processing {
+  color: #2a2108;
+  background: var(--busy);
+}
+
+.badge.error {
+  color: #3a0c0c;
+  background: var(--err);
+}
+
+.badge.idle {
+  color: var(--idle);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 8px 0 0;
+}
+
+.small {
+  font-size: 11px;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 12px;
+  margin: 8px 0 0;
+  line-height: 1.35;
+}
+
+.hidden {
+  display: none;
+}
+
+.controls {
+  display: grid;
+  gap: 8px;
+}
+
+button.primary {
+  appearance: none;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 12px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  background: linear-gradient(180deg, #4ecbb8 0%, #2fa894 100%);
+  color: var(--accent-ink);
+}
+
+button.primary:hover {
+  filter: brightness(1.05);
+}
+
+button.primary.stop {
+  background: linear-gradient(180deg, #ff9b9b 0%, #e46d6d 100%);
+  color: #2b0c0c;
+}
+
+button.primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.link {
+  color: var(--accent);
+  text-align: center;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.hints p {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.hints p:last-child {
+  margin-bottom: 0;
+}
+
+.kofi-btn {
+  display: block;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: #72a4f2;
+  box-shadow: 0 6px 16px rgba(114, 164, 242, 0.28);
+}
+
+.kofi-btn:hover {
+  filter: brightness(1.05);
+}
+
+.credit {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.brand img {
+  border-radius: 8px;
+  background: #efe8d8;
+}
+
+strong {
+  color: #d7fff7;
+  font-weight: 700;
+}

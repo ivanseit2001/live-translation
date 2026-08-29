@@ -1,0 +1,7 @@
+{
+  "name": "realtime-subs-transcription",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Chrome extension: realtime tab audio translation overlays (ElevenLabs or Whisper + Claude)",
+  "type": "module"
+}

@@ -1,27 +1,59 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width,initial-scale=1" />
-	<title>Test Popup</title>
-	<link rel="stylesheet" href="popup.css" />
-</head>
-<body>
-	<div class="container">
-		<h1>Popup Test</h1>
-		<p>Simple test popup for the extension.</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LiveTranslate - Friskription</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon48.png" alt="LiveTranslate - Friskription" width="32" height="32" />
+        <div>
+          <h1>LiveTranslate - Friskription</h1>
+          <p class="tagline">Live translated overlays from tab audio</p>
+        </div>
+      </div>
+    </header>
 
-		<label for="text">Text:</label>
-		<textarea id="text" rows="4">Hello from the test popup!</textarea>
+    <section class="status-card">
+      <div class="row">
+        <span class="label">Status</span>
+        <span id="statusBadge" class="badge idle">Idle</span>
+      </div>
+      <p id="tabLabel" class="muted">Open YouTube, Twitch, or any tab with speech, then start.</p>
+      <p id="errorText" class="error hidden"></p>
+    </section>
 
-		<div class="controls">
-			<button id="speak">Show text</button>
-			<button id="clear">Clear</button>
-		</div>
+    <section class="usage-card">
+      <div class="row">
+        <span class="label">Est. remaining</span>
+        <button type="button" id="refreshUsageBtn" class="tiny">Refresh</button>
+      </div>
+      <p id="usageLabel" class="usage-main">Checking…</p>
+      <p id="usageDetail" class="muted small"></p>
+    </section>
 
-		<div id="status" class="status">Ready</div>
-	</div>
+    <section class="controls">
+      <button id="toggleBtn" class="primary">Start on this tab</button>
+      <a id="optionsLink" class="link" href="#">Settings &amp; API keys</a>
+    </section>
 
-	<script src="popup.js"></script>
-</body>
+    <section class="hints">
+      <p>Pipelines: <strong>ElevenLabs + Claude</strong> or <strong>OpenAI Whisper + Claude</strong>.</p>
+      <p class="muted small">Remaining time is a rough estimate. Model &amp; billing links are in Settings.</p>
+    </section>
+
+    <a
+      class="kofi-btn"
+      href="https://ko-fi.com/V5K021M201"
+      target="_blank"
+      rel="noreferrer"
+    >Support me on Ko-fi</a>
+
+    <footer class="credit">Developed by OsakaMcFrisk</footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
 </html>

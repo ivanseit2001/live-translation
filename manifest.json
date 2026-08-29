@@ -1,14 +1,31 @@
 {
-    "manifest_version": 3,
-    "name": "LiveTranslate - Nanikore",
-    "version": "1.0",
-    "description": "A Chrome extension that translates videos on web pages in real-time.",
-    "action": {
-        "default_popup": "popup/popup.html",
-        "default_title": "LiveTranslate - Nanikore"
-    },
-    "host_permissions": [ "https://api.deepseek.com/*", "https://api.elevenlabs.io/*","https://openrouter.ai/api/*" ],
-    "permissions": [ "tabCapture", "offscreen", "storage", "activeTab", "scripting", "tabs" ],
-    "optional_host_permissions": [ "http://*/*", "https://*/*" ],
-    "update_url": "https://clients2.google.com/service/update2/crx"
+   "action": {
+      "default_icon": {
+         "16": "icons/icon16.png",
+         "32": "icons/icon32.png",
+         "48": "icons/icon48.png"
+      },
+      "default_popup": "popup/popup.html",
+      "default_title": "LiveTranslate - Friskription"
+   },
+   "background": {
+      "service_worker": "background/service-worker.js",
+      "type": "module"
+   },
+   "description": "Capture audio from any tab (YouTube, Twitch, etc.), transcribe it, and show live translated subtitles as an in-page overlay.",
+   "host_permissions": [ "https://api.openai.com/*", "https://api.anthropic.com/*", "https://api.elevenlabs.io/*" ],
+   "icons": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqxWLS9OnNrgp96WtyTiG0p+uCSpuNwKXIrbyASkFQ/nYbwZsC8fMBIa+QIvLGPphGLzMNEm1ZiQZgFknUzct9l7zPE708Ql2wnzwzTpDFe5+s4PLwdiWcAixXQLXKfi+0gOKdlFw63PYIZ8J6/OfmFQpU/wtQzoag0ReFx+GIN5MegLN2vCypqQeICipizunqrXVRBAqna4QqyWvKcHPCVa7p/QNChlWbiYIPNcSSsLD4l/1klPBz5nqc0jtik41BNbk1bZ2PV7BlZzogq7vcArclNpxPHKzeJm+8gx6RekUDehIeC1lhfaOVwOrxWBUHbr2lfOp97OYuetzfdFAeQIDAQAB",
+   "manifest_version": 3,
+   "name": "LiveTranslate - Friskription",
+   "optional_host_permissions": [ "http://*/*", "https://*/*" ],
+   "options_page": "options/options.html",
+   "permissions": [ "tabCapture", "offscreen", "storage", "activeTab", "scripting", "tabs" ],
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "1.2.7"
 }
