@@ -140,6 +140,6 @@ function broadcastToPopup(msg) {
 
 async function handleMessage(message){
   switch (message.type) {
-
+    
   }
 }
