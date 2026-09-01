@@ -1,6 +1,6 @@
 /**This is the API handler for the LiveTranslate extension */
 export async function choose_provider(blob, options) {
-    if (options.provider==="openrouter") {
+    if (options.provider==="openrouter_only") {
         return await transcribeOpenRouter(blob, options);
     }
     return await transcribeWithElevenLabs(blob, options);

@@ -1,5 +1,5 @@
 import { getSettings, getSessionState, setSessionState, getSttProvider } from "../lib/storage.js";
-import { transcribeAudio, translateText } from "../lib/api.js";
+import { choose_provider, translateText } from "../api.js";
 
 /** Serialize chunk processing so overlay lines stay in spoken order. */
 let chunkQueue = Promise.resolve();
@@ -113,7 +113,7 @@ async function handleAudioChunk(message) {
     return { ok: true, skipped: true };
   }
 
-  const transcript = await transcribeAudio(blob, settings);
+  const transcript = await choose_provider(blob, settings);
 
   // Count audio toward usage even if transcript is empty (STT still billed).
   if (durationMs > 0) {
@@ -136,4 +136,10 @@ async function handleAudioChunk(message) {
 }
 function broadcastToPopup(msg) {
   chrome.runtime.sendMessage(msg).catch(() => {});
+}
+
+async function handleMessage(message){
+  switch (message.type) {
+
+  }
 }
