@@ -8,6 +8,54 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log("Live Translation installed");
 });
 
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (!message?.type || OFFSCREEN_ONLY.has(message.type)) {
+    return false;
+  }
+
+  handleMessage(message)
+    .then(sendResponse)
+    .catch(async (err) => {
+          console.error(err);
+          const text = err?.message || String(err);
+          if (
+            message?.type === "AUDIO_CHUNK" ||
+            message?.type === "TEXT_CHUNK" ||
+            message?.type === "START_CAPTURE"
+          ) {
+            await setSessionState({ status: "error", lastError: text });
+            broadcastToPopup({ type: "SESSION_UPDATED" });
+          }
+          sendResponse({ ok: false, error: text });
+        });
+  return true; // Keep the message channel open for async response
+});
+async function finishWithTranslation(tabId, transcript, settings) {
+  await setSessionState({
+    status: "translating",
+    lastDetail: `Translating: ${transcript.slice(0, 80)}`
+  });
+  broadcastToPopup({ type: "SESSION_UPDATED" });
+
+  const translation = await translateText(transcript, settings);
+
+  const entry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    original: transcript,
+    translation: translation || transcript,
+    showOriginal: settings.showOriginal
+  };
+
+  await pushOverlay(tabId, entry, settings);
+
+  await setSessionState({
+    status: "listening",
+    lastError: null,
+    lastDetail: `Shown: ${(translation || transcript).slice(0, 80)}`
+  });
+  broadcastToPopup({ type: "SESSION_UPDATED" });
+  return { ok: true, transcript, translation };
+}
 async function startCapture(requestedTabId) {
   const settings = await getSettings();
   //only provide elevenlabs_openrouter ai or openrouter ai only
@@ -78,6 +126,21 @@ async function startCapture(requestedTabId) {
   broadcastToPopup({ type: "SESSION_UPDATED" });
 
   return { ok: true, tabId };
+}
+async function handleTextChunk(message) {
+  const session = await getSessionState();
+  if (!session.active || session.tabId == null) {
+    return { ok: false, error: "Not capturing" };
+  }
+
+  const settings = await getSettings();
+  const transcript = (message.transcript || "").trim();
+  if (!transcript) {
+    await setSessionState({ status: "listening" });
+    return { ok: true, skipped: true };
+  }
+
+  return finishWithTranslation(session.tabId, transcript, settings);
 }
 async function handleAudioChunk(message) {
   const session = await getSessionState();
@@ -171,7 +234,7 @@ async function handleMessage(message){
 
     case "PING":
       return { ok: true };
-      
+
     default:
       return { ok: false, error: `Unknown message: ${message.type}` };
   }
