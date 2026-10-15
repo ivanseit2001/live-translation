@@ -122,3 +122,57 @@ async function handleAudioChunk(message) {
 function broadcastToPopup(msg) {
   chrome.runtime.sendMessage(msg).catch(() => {});
 }
+
+async function handleMessage(message){
+  switch (message.type) {
+    case "GET_STATE":{
+      const [settings,session]=await Promise.all([getSettings(),getSessionState()]);
+      return { ok:true,settings,session };
+    }
+    case "START_CAPTURE":
+      return startCapture(message.tabId);
+    
+    case "STOP_CAPTURE":
+      return stopCapture();
+
+    case "AUDIO_CHUNK": {
+      const job = chunkQueue.then(() => handleAudioChunk(message));
+      chunkQueue = job.catch(() => {});
+      return job;
+    }
+
+    case "TEXT_CHUNK": {
+      const job = chunkQueue.then(() => handleTextChunk(message));
+      chunkQueue = job.catch(() => {});
+      return job;
+    }
+
+    case "OFFSCREEN_STATUS":
+      await setSessionState({
+        status: message.status,
+        lastError: message.error || null
+      });
+      if (message.status === "listening" || message.status === "transcribing" || message.status === "processing") {
+        await notifyOverlayStatus(message.status);
+      }
+      broadcastToPopup({ type: "SESSION_UPDATED" });
+      return { ok: true };
+
+
+    case "OFFSCREEN_HEARTBEAT":
+      await setSessionState({
+        lastDetail: message.detail || null
+      });
+      broadcastToPopup({ type: "SESSION_UPDATED" });
+      return { ok: true };
+
+    case "OFFSCREEN_READY":
+      return { ok: true };
+
+    case "PING":
+      return { ok: true };
+      
+    default:
+      return { ok: false, error: `Unknown message: ${message.type}` };
+  }
+}
