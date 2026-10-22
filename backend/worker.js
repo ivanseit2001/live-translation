@@ -56,6 +56,82 @@ async function finishWithTranslation(tabId, transcript, settings) {
   broadcastToPopup({ type: "SESSION_UPDATED" });
   return { ok: true, transcript, translation };
 }
+async function pushOverlay(tabId, entry, settings) {
+  const payload = {
+    type: "OVERLAY_PUSH",
+    entry,
+    settings: pickDisplaySettings(settings)
+  };
+
+  try {
+    await chrome.tabs.sendMessage(tabId, payload);
+    return;
+  } catch {
+    // Content script may have been wiped by YouTube navigation — reinject.
+  }
+
+  await ensureOverlay(tabId, settings);
+  await chrome.tabs.sendMessage(tabId, payload);
+}
+async function ensureOverlay(tabId, settings) {
+  const payload = {
+    type: "OVERLAY_RESET",
+    idleMessage: "Listening for speech…",
+    settings: pickDisplaySettings(settings)
+  };
+
+  try {
+    await chrome.tabs.sendMessage(tabId, { type: "OVERLAY_PING" });
+    await chrome.tabs.sendMessage(tabId, payload);
+    return;
+  } catch {
+    // inject and retry
+  }
+
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      files: ["content/overlay.js"]
+    });
+  } catch (err) {
+    throw new Error(
+      err?.message ||
+        "Could not inject the subtitle overlay. Allow site access when prompted, then try again."
+    );
+  }
+  try {
+    await chrome.scripting.insertCSS({
+      target: { tabId },
+      files: ["content/overlay.css"]
+    });
+  } catch {
+    // Inline styles in overlay.js still apply
+  }
+  await chrome.tabs.sendMessage(tabId, payload);
+}
+
+function pickDisplaySettings(settings) {
+  return {
+    fontSize: settings.fontSize,
+    fontColor: settings.fontColor,
+    fontFamily: settings.fontFamily,
+    backgroundColor: settings.backgroundColor,
+    backgroundOpacity: settings.backgroundOpacity,
+    textAlign: settings.textAlign,
+    position: settings.position,
+    overlayWidth: settings.overlayWidth,
+    overlayUseCustomPos: Boolean(settings.overlayUseCustomPos),
+    overlayLeftPct: settings.overlayLeftPct,
+    overlayTopPct: settings.overlayTopPct,
+    maxLines: settings.maxLines,
+    lineSpacing: settings.lineSpacing,
+    padding: settings.padding,
+    borderRadius: settings.borderRadius,
+    overlayOffset: settings.overlayOffset,
+    showOriginal: settings.showOriginal
+  };
+}
+
 async function startCapture(requestedTabId) {
   const settings = await getSettings();
   //only provide elevenlabs_openrouter ai or openrouter ai only
@@ -126,6 +202,59 @@ async function startCapture(requestedTabId) {
   broadcastToPopup({ type: "SESSION_UPDATED" });
 
   return { ok: true, tabId };
+}
+
+async function getActiveTabId() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab?.id ?? null;
+}
+
+async function waitForOffscreenReady(timeoutMs = 4000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await chrome.runtime.sendMessage({ type: "OFFSCREEN_PING" });
+      if (res?.ok) return;
+    } catch {
+      // not ready yet
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error("Audio capture page failed to initialize.");
+}
+
+async function ensureOffscreenDocument() {
+  const existing = await chrome.runtime.getContexts({
+    contextTypes: ["OFFSCREEN_DOCUMENT"],
+    documentUrls: [chrome.runtime.getURL(OFFSCREEN_URL)]
+  });
+  if (existing.length > 0) return;
+
+  await chrome.offscreen.createDocument({
+    url: OFFSCREEN_URL,
+    reasons: ["USER_MEDIA", "AUDIO_PLAYBACK"],
+    justification: "Capture and process tab audio for realtime subtitle translation."
+  });
+}
+
+async function assertSiteAccess(urlString) {
+  let originPattern;
+  try {
+    const url = new URL(urlString);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      throw new Error("unsupported");
+    }
+    originPattern = `${url.origin}/*`;
+  } catch {
+    throw new Error("Cannot capture this page. Open a normal site like YouTube or Twitch.");
+  }
+
+  const allowed = await chrome.permissions.contains({ origins: [originPattern] });
+  if (!allowed) {
+    throw new Error(
+      "Site access is required to show subtitles on this page. Click Start again and allow access."
+    );
+  }
 }
 async function handleTextChunk(message) {
   const session = await getSessionState();
@@ -237,5 +366,27 @@ async function handleMessage(message){
 
     default:
       return { ok: false, error: `Unknown message: ${message.type}` };
+  }
+}
+async function notifyOverlayStatus(statusName) {
+  const session = await getSessionState();
+  if (!session.active || session.tabId == null) return;
+
+  let text = "Listening for speech…";
+  if (statusName === "transcribing" || statusName === "processing") {
+    text = "Transcribing…";
+  } else if (statusName === "translating") {
+    text = "Translating…";
+  } else if (statusName === "loading_model") {
+    text = "Loading speech model…";
+  }
+
+  try {
+    await chrome.tabs.sendMessage(session.tabId, {
+      type: "OVERLAY_STATUS",
+      text
+    });
+  } catch {
+    // ignore — overlay may not be ready yet
   }
 }
