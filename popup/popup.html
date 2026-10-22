@@ -1,27 +1,41 @@
 <!doctype html>
 <html lang="en">
-<head>
-	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width,initial-scale=1" />
-	<title>Live Translation</title>
-	<link rel="stylesheet" href="popup.css" />
-</head>
-<body>
-	<div class="container">
-		<h1>Live Translation</h1>
-		<p>Show a subtitle over the active tab.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Live Translation</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div class="brand-mark" aria-hidden="true">L</div>
+        <div>
+          <h1>Live Translation</h1>
+          <p class="tagline">Capture audio from the active tab</p>
+        </div>
+      </header>
 
-		<label for="text">Text:</label>
-		<textarea id="text" rows="4">Hello from the test popup!</textarea>
+      <section class="status-card" aria-live="polite">
+        <div class="status-heading">
+          <span class="status-label">Capture status</span>
+          <span id="statusBadge" class="status-badge idle">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">Idle</span>
+          </span>
+        </div>
+        <p id="tabLabel" class="tab-label">Checking the active tab…</p>
+        <p id="errorText" class="error-text" role="alert" hidden></p>
+      </section>
 
-		<div class="controls">
-			<button id="speak">Show on page</button>
-			<button id="clear">Clear</button>
-		</div>
+      <button id="toggleBtn" class="capture-button" type="button" disabled>
+        <span class="button-icon" aria-hidden="true"></span>
+        <span id="buttonLabel">Start capturing audio</span>
+      </button>
 
-		<div id="status" class="status">Ready</div>
-	</div>
+      <p class="footnote">Audio capture applies to this tab only. Click again to stop.</p>
+    </main>
 
-	<script src="popup.js"></script>
-</body>
+    <script src="popup.js"></script>
+  </body>
 </html>

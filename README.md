@@ -2,7 +2,7 @@
 
 A Chrome extension prototype for translating speech from the audio playing in a browser tab. The planned pipeline captures short audio chunks, transcribes them with ElevenLabs, translates the transcript with OpenRouter, and displays subtitles over the page.
 
-> **Project status:** This repository is currently a prototype, not a ready-to-use live translator. The popup is a UI test, and the capture, transcription, translation, and subtitle-overlay pieces are not connected into a runnable extension yet. In particular, the manifest does not register a service worker, and some modules referenced by the worker are not present.
+> **Project status:** This repository is a prototype. The popup can start and stop capturing audio from the active browser tab and shows the capture status. Transcription, translation, and the subtitle overlay are not connected to that capture flow yet, so this is not a ready-to-use live translator.
 
 ## API integrations
 
@@ -28,23 +28,24 @@ Create and manage keys at [OpenRouter API keys](https://openrouter.ai/settings/k
 4. Translate the recognized text into the selected target language with OpenRouter.
 5. Show the original and translated text in an on-page subtitle overlay.
 
-These steps describe the intended design; they are not all usable in the current prototype.
+Only tab-audio capture is currently available in this prototype; the transcription, translation, and subtitle steps are not yet wired up.
 
 ## Load the prototype in Chrome
 
 1. Open `chrome://extensions`.
 2. Enable **Developer mode**.
 3. Select **Load unpacked** and choose this `live-translation` folder.
-4. Open the extension popup to see the current test interface.
+4. Open a regular website tab, play audio, then open the extension popup and select **Start capturing audio**. Select the button again to stop capture.
 
-Loading the prototype does not enable live capture or translation. The current popup only demonstrates text entry and display in the popup itself.
+The popup reports whether audio capture is idle or active. Captured audio is not yet transcribed or translated.
 
 ## Development notes
 
-- `manifest.json` defines the Chrome extension metadata and API host permissions.
+- `manifest.json` defines the Chrome extension metadata, service worker, and API host permissions.
+- `backend/worker.js` coordinates start/stop requests and keeps the current capture status.
+- `backend/offscreen.js` captures and plays the active tab's audio while capture is enabled.
 - `backend/api.js` contains draft transcription and translation API helpers; its current provider wiring does not yet match the intended ElevenLabs + OpenRouter pipeline.
 - `backend/storage.js` contains default settings and session-state helpers.
-- `backend/worker.js` sketches the intended capture, transcription, and overlay coordination, but references modules and extension components not currently included in this folder.
-- `popup/` contains the test popup.
+- `popup/` contains the status display and audio capture control.
 
-Before using real API keys, finish wiring the service worker and required capture/overlay components, add a settings UI for provider, language, and key configuration, and verify each API request against the provider's current documentation. Do not commit API keys to source control.
+Before using real API keys, connect audio chunking, transcription, translation, and subtitle display to the capture flow; add a settings UI for provider, language, and key configuration; and verify each API request against the provider's current documentation. Do not commit API keys to source control.

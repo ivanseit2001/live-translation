@@ -1,9 +1,199 @@
-body{font-family:Segoe UI, Roboto, Arial, sans-serif;margin:0;padding:12px;background:#f7f7f8;color:#111}
-.container{width:300px}
-h1{font-size:18px;margin:0 0 8px}
-label{display:block;font-size:12px;margin-top:8px}
-textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #ddd;border-radius:4px}
-.controls{margin-top:8px;display:flex;gap:8px}
-button{flex:1;padding:8px;border-radius:4px;border:1px solid #bbb;background:#fff;cursor:pointer}
-button:hover{background:#f0f0f0}
-.status{margin-top:10px;font-size:12px;color:#555}
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #101722;
+  color: #f3f6fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --muted: #96a3b6;
+  --accent: #69a9ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 340px;
+  margin: 0;
+  background:
+    radial-gradient(120% 90% at 0 0, rgba(65, 123, 203, 0.2), transparent 58%),
+    #101722;
+}
+
+.popup {
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid rgba(133, 183, 255, 0.28);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #293f61, #1a2a41);
+  color: #b9d7ff;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.tagline {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status-card {
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(27, 37, 52, 0.88);
+}
+
+.status-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.status-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(150, 163, 182, 0.12);
+  color: #c0c9d7;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-badge.capturing {
+  background: rgba(80, 210, 158, 0.14);
+  color: #6de0ad;
+}
+
+.status-badge.starting,
+.status-badge.stopping,
+.status-badge.loading_model,
+.status-badge.transcribing,
+.status-badge.translating,
+.status-badge.processing {
+  background: rgba(255, 196, 93, 0.14);
+  color: #ffd078;
+}
+
+.status-badge.error {
+  background: rgba(255, 113, 113, 0.14);
+  color: #ff9090;
+}
+
+.tab-label {
+  margin: 12px 0 0;
+  color: #d3dbe7;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.error-text {
+  margin: 10px 0 0;
+  color: #ff9a9a;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.capture-button {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #83baff, #5e9cf0);
+  color: #102039;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 120ms ease, transform 120ms ease, background 120ms ease;
+}
+
+.capture-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.capture-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.capture-button.stop {
+  background: linear-gradient(180deg, #ff9b9b, #ed7777);
+  color: #351717;
+}
+
+.capture-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.capture-button:focus-visible {
+  outline: 2px solid #c7e0ff;
+  outline-offset: 3px;
+}
+
+.button-icon {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.capture-button.stop .button-icon {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.footnote {
+  margin: 12px 2px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+}

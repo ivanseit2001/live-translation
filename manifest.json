@@ -7,6 +7,10 @@
         "default_popup": "popup/popup.html",
         "default_title": "LiveTranslate - Nanikore"
     },
+    "background": {
+        "service_worker": "backend/worker.js",
+        "type": "module"
+    },
     "host_permissions": [ "https://api.deepseek.com/*", "https://api.elevenlabs.io/*","https://openrouter.ai/api/*" ],
     "permissions": [ "tabCapture", "offscreen", "storage", "activeTab", "scripting", "tabs" ],
     "optional_host_permissions": [ "http://*/*", "https://*/*" ],

@@ -65,6 +65,10 @@ export function getTranslationProvider(settings) {
 export async function saveSettings(partial) {
   await chrome.storage.sync.set(partial);
 }
+export async function getSettings() {
+  const stored = await chrome.storage.sync.get(DEFAULT_SETTINGS);
+  return { ...DEFAULT_SETTINGS, ...stored };
+}
 //get update from session. Use default if session key not present
 export async function getSessionState() {
   const { session } = await chrome.storage.session.get({ session: DEFAULT_SESSION });

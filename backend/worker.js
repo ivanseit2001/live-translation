@@ -1,6 +1,8 @@
-import { getSettings, getSessionState, setSessionState, getSttProvider } from "../lib/storage.js";
-import { transcribeAudio, translateText } from "../lib/api.js";
+import { getSettings, getSessionState, setSessionState, getSttProvider } from "./storage.js";
+import { choose_provider as transcribeAudio, translateWithOpenAI as translateText } from "./api.js";
 
+const OFFSCREEN_URL = "backend/offscreen.html";
+const OFFSCREEN_ONLY = new Set(["OFFSCREEN_START", "OFFSCREEN_STOP", "OFFSCREEN_PING"]);
 /** Serialize chunk processing so overlay lines stay in spoken order. */
 let chunkQueue = Promise.resolve();
 
@@ -134,15 +136,6 @@ function pickDisplaySettings(settings) {
 
 async function startCapture(requestedTabId) {
   const settings = await getSettings();
-  //only provide elevenlabs_openrouter ai or openrouter ai only
-  //if (settings.provider === "elevenlabs_openrouter" || settings.provider === "openrouter") 
-  if (!settings.openrouterApiKey) {
-    throw new Error("OpenRouter API key is required for translation. Add it in Options.");
-  }
-  if (!settings.elevenlabsApiKey) {
-    throw new Error("ElevenLabs API key is missing. Add it in Options, or switch to an OpenAI pipeline.");
-  }
-  
 
   const tabId = requestedTabId ?? (await getActiveTabId());
   if (tabId == null) throw new Error("No active tab found.");
@@ -157,9 +150,6 @@ async function startCapture(requestedTabId) {
   ) {
     throw new Error("Cannot capture this page. Open a normal site like YouTube or Twitch.");
   }
-
-  // Overlay injection needs host access for this origin (granted from the popup).
-  await assertSiteAccess(tab.url);
 
   const session = await getSessionState();
   if (session.active) {
@@ -188,20 +178,45 @@ async function startCapture(requestedTabId) {
     throw new Error(startResult.error || "Offscreen capture failed to start");
   }
 
-  await ensureOverlay(tabId, settings);
-
   await setSessionState({
     active: true,
     tabId,
     status: "listening",
     lastError: null,
-    lastDetail: `Using ${pipelineLabel(settings)}`,
+    lastDetail: "Capturing tab audio",
     audioMsProcessed: 0,
     chunksProcessed: 0
   });
   broadcastToPopup({ type: "SESSION_UPDATED" });
 
   return { ok: true, tabId };
+}
+
+async function stopCapture() {
+  try {
+    const result = await chrome.runtime.sendMessage({ type: "OFFSCREEN_STOP" });
+    if (result?.ok === false) {
+      throw new Error(result.error || "Audio capture could not be stopped.");
+    }
+  } catch (err) {
+    const contexts = await chrome.runtime.getContexts({
+      contextTypes: ["OFFSCREEN_DOCUMENT"],
+      documentUrls: [chrome.runtime.getURL(OFFSCREEN_URL)]
+    });
+    if (contexts.length) {
+      throw new Error(`Could not stop audio capture: ${err?.message || String(err)}`);
+    }
+  }
+
+  await setSessionState({
+    active: false,
+    tabId: null,
+    status: "idle",
+    lastError: null,
+    lastDetail: null
+  });
+  broadcastToPopup({ type: "SESSION_UPDATED" });
+  return { ok: true };
 }
 
 async function getActiveTabId() {
@@ -303,13 +318,15 @@ async function handleAudioChunk(message) {
   if (!transcript) {
     await setSessionState({ status: "listening", lastDetail: "No speech detected in last chunk" });
     broadcastToPopup({ type: "SESSION_UPDATED" });
-    maybeRefreshUsage();
     return { ok: true, skipped: true };
   }
 
   const result = await finishWithTranslation(session.tabId, transcript, settings);
-  maybeRefreshUsage();
   return result;
+}
+
+function base64ToUint8Array(base64) {
+  return Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
 }
 function broadcastToPopup(msg) {
   chrome.runtime.sendMessage(msg).catch(() => {});
@@ -341,6 +358,9 @@ async function handleMessage(message){
 
     case "OFFSCREEN_STATUS":
       await setSessionState({
+        ...(message.status === "idle" || message.status === "error"
+          ? { active: false, tabId: null }
+          : {}),
         status: message.status,
         lastError: message.error || null
       });
