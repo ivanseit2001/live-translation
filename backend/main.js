@@ -5,4 +5,26 @@
 // Send the transcribed text back to the content script for display
 // Allow user to stop the transcription process at any time
 
-export async function fetchElevenLabsSubscription(blob, options) {}
+export async function fetchElevenLabsSubscription(apiKey) {
+  const res = await fetch("https://api.elevenlabs.io/v1/user/subscription", {
+    headers: { "xi-api-key": apiKey }
+  });
+  if (!res.ok) {
+    const detail = await safeText(res);
+    throw new Error(`ElevenLabs quota check failed (${res.status}): ${detail}`);
+  }
+  return res.json();
+}
+
+async function safeText(res) {
+  try {
+    const j = await res.json();
+    return j.detail?.message || j.detail || j.error?.message || JSON.stringify(j);
+  } catch {
+    try {
+      return await res.text();
+    } catch {
+      return res.statusText || "unknown error";
+    }
+  }
+}
