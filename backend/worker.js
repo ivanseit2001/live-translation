@@ -1,7 +1,7 @@
 import { getSettings, getSessionState, setSessionState, getSttProvider } from "./storage.js";
 import { choose_provider as transcribeAudio, translateWithOpenAI as translateText } from "./api.js";
 
-const OFFSCREEN_URL = "backend/offscreen.html";
+const OFFSCREEN_URL = "offscreen/offscreen.html";
 const OFFSCREEN_ONLY = new Set(["OFFSCREEN_START", "OFFSCREEN_STOP", "OFFSCREEN_PING"]);
 /** Serialize chunk processing so overlay lines stay in spoken order. */
 let chunkQueue = Promise.resolve();
