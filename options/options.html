@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LiveTranslate - Nanikore — API keys</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">LiveTranslate - Nanikore</p>
+        <h1>API keys</h1>
+        <p class="intro">Enter the keys used for speech-to-text and translation.</p>
+      </header>
+
+      <form id="settingsForm" class="card">
+        <label class="field" for="elevenlabsApiKey">
+          <span class="field-label">ElevenLabs API Key</span>
+          <input
+            type="password"
+            id="elevenlabsApiKey"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="xi-..."
+          />
+          <span class="hint">
+            Used for speech-to-text.
+            <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noreferrer">Get an API key</a>
+          </span>
+        </label>
+
+        <label class="field" for="openrouterApiKey">
+          <span class="field-label">OpenRouter API Key</span>
+          <input
+            type="password"
+            id="openrouterApiKey"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="sk-or-..."
+          />
+          <span class="hint">
+            Used for translation.
+            <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">Get an API key</a>
+          </span>
+        </label>
+
+        <section class="timing-section" aria-labelledby="timingHeading">
+          <h2 id="timingHeading">Sentence timing</h2>
+          <p class="hint">
+            Adjust when speech chunks are sent for transcription. Longer silence delays can capture more complete phrases.
+          </p>
+
+          <div class="timing-fields">
+            <label class="field" for="silenceDelayMs">
+              <span class="field-label">Silence delay (ms)</span>
+              <input type="number" id="silenceDelayMs" min="300" max="5000" step="50" />
+            </label>
+
+            <label class="field" for="minChunkMs">
+              <span class="field-label">Minimum chunk (ms)</span>
+              <input type="number" id="minChunkMs" min="400" max="10000" step="100" />
+            </label>
+
+            <label class="field" for="maxChunkMs">
+              <span class="field-label">Maximum chunk (ms)</span>
+              <input type="number" id="maxChunkMs" min="3000" max="30000" step="500" />
+            </label>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button type="submit" class="primary" id="saveBtn">Save settings</button>
+          <span id="saveStatus" class="save-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <p class="note">Usage is billed by the providers. LiveTranslate does not apply a budget cap.</p>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
