@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LiveTranslate - Nanikore — API keys</title>
+    <title>LiveTranslate - Nanikore — Settings</title>
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
     <main class="page">
       <header class="hero">
         <p class="eyebrow">LiveTranslate - Nanikore</p>
-        <h1>API keys</h1>
-        <p class="intro">Enter the keys used for speech-to-text and translation.</p>
+        <h1>Settings</h1>
+        <p class="intro">API keys, sentence timing, and overlay appearance.</p>
       </header>
 
       <form id="settingsForm" class="card">
@@ -65,6 +65,127 @@
             <label class="field" for="maxChunkMs">
               <span class="field-label">Maximum chunk (ms)</span>
               <input type="number" id="maxChunkMs" min="3000" max="30000" step="500" />
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Overlay display</h2>
+          <p class="help">
+            The subtitle overlay keeps only the latest lines (default 3) so the page does not flood.
+            Set background opacity to <strong>1.0</strong> for a solid black bar, or lower for a see-through look.
+          </p>
+
+          <label class="check">
+            <input type="checkbox" id="showOriginal" />
+            <span>Show original transcript under the translation</span>
+          </label>
+
+          <div class="preview-wrap">
+            <div id="preview" class="preview">
+              <div class="preview-line">
+                <div class="preview-translation">Sample translated subtitle line</div>
+                <div class="preview-original">Original transcript sample</div>
+              </div>
+              <div class="preview-line">
+                <div class="preview-translation">Another line stays visible</div>
+                <div class="preview-original">前の発話の例</div>
+              </div>
+              <div class="preview-line">
+                <div class="preview-translation">Older lines disappear automatically</div>
+                <div class="preview-original">Older source text</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span class="field-label">Font size (px)</span>
+              <input type="number" id="fontSize" min="12" max="64" />
+            </label>
+            <label class="field">
+              <span class="field-label">Font color</span>
+              <input type="color" id="fontColor" />
+            </label>
+            <label class="field">
+              <span class="field-label">Background color</span>
+              <input type="color" id="backgroundColor" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label">
+              Background opacity
+              <span id="opacityValue" class="value-pill">0.72</span>
+            </span>
+            <input type="range" id="backgroundOpacity" min="0" max="1" step="0.01" />
+            <span class="hint">0 = fully transparent · 1 = 100% solid (e.g. solid black if background is black)</span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Font family</span>
+            <select id="fontFamily">
+              <option value="Georgia, 'Times New Roman', serif">Georgia (serif)</option>
+              <option value="'Palatino Linotype', Palatino, serif">Palatino (serif)</option>
+              <option value="'Trebuchet MS', 'Segoe UI', sans-serif">Trebuchet (sans)</option>
+              <option value="'Segoe UI', Tahoma, sans-serif">Segoe UI (sans)</option>
+              <option value="'Courier New', Courier, monospace">Courier (mono)</option>
+              <option value="system-ui, sans-serif">System UI</option>
+            </select>
+          </label>
+
+          <p class="hint" style="margin: 0 0 12px">
+            While translating, drag the subtitle box to move it, or drag the right edge to change width.
+            Layout is saved automatically.
+          </p>
+
+          <div class="grid-3">
+            <label class="field">
+              <span class="field-label">Position</span>
+              <select id="position">
+                <option value="bottom">Bottom (centered)</option>
+                <option value="top">Top (centered)</option>
+                <option value="custom">Custom (dragged on page)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Text align</span>
+              <select id="textAlign">
+                <option value="center">Center</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Max lines kept</span>
+              <input type="number" id="maxLines" min="1" max="8" />
+            </label>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span class="field-label">Width (% of screen)</span>
+              <input type="number" id="overlayWidth" min="20" max="98" step="0.1" />
+            </label>
+            <label class="field">
+              <span class="field-label">Edge offset (px)</span>
+              <input type="number" id="overlayOffset" min="0" max="200" />
+              <span class="hint">Used for Top / Bottom presets</span>
+            </label>
+            <label class="field">
+              <span class="field-label">Padding (px)</span>
+              <input type="number" id="padding" min="4" max="40" />
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-label">Line spacing (px)</span>
+              <input type="number" id="lineSpacing" min="0" max="32" />
+            </label>
+            <label class="field">
+              <span class="field-label">Corner radius (px)</span>
+              <input type="number" id="borderRadius" min="0" max="32" />
             </label>
           </div>
         </section>
