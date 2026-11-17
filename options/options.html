@@ -14,22 +14,24 @@
         <p class="intro">API keys, sentence timing, and overlay appearance.</p>
       </header>
 
-      <form id="settingsForm" class="card">
-        <label class="field" for="elevenlabsApiKey">
-          <span class="field-label">ElevenLabs API Key</span>
-          <input
-            type="password"
-            id="elevenlabsApiKey"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="xi-..."
-          />
-          <span class="hint">
-            Used for speech-to-text.
-            <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noreferrer">Get an API key</a>
-          </span>
-        </label>
-
+      <form id="settingsForm">
+        <section class="card">
+          <label class="field" for="elevenlabsApiKey">
+            <span class="field-label">ElevenLabs API Key</span>
+            <input
+              type="password"
+              id="elevenlabsApiKey"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="xi-..."
+            />
+            <span class="hint">
+              Used for speech-to-text.
+              <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noreferrer">Get an API key</a>
+            </span>
+          </label>
+        </section>
+        <section class="card">
         <label class="field" for="openrouterApiKey">
           <span class="field-label">OpenRouter API Key</span>
           <input
@@ -42,10 +44,10 @@
           <span class="hint">
             Used for translation.
             <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">Get an API key</a>
-          </span>
-        </label>
-
-        <section class="timing-section" aria-labelledby="timingHeading">
+            </span>
+          </label>
+        </section>
+        <section class="card">
           <h2 id="timingHeading">Sentence timing</h2>
           <p class="hint">
             Adjust when speech chunks are sent for transcription. Longer silence delays can capture more complete phrases.

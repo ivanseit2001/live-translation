@@ -60,7 +60,8 @@ h1 {
 }
 
 .card {
-  padding: 22px;
+  padding: 18px 18px 8px;
+  margin-bottom: 14px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--card);
