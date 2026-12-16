@@ -190,6 +190,31 @@ h1 {
   border-radius: 2px;
 }
 
+.settings-button {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 10px;
+  border: 1px solid rgba(133, 183, 255, 0.24);
+  border-radius: 10px;
+  background: rgba(105, 169, 255, 0.08);
+  color: #b9d7ff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.settings-button:hover {
+  border-color: rgba(133, 183, 255, 0.42);
+  background: rgba(105, 169, 255, 0.14);
+}
+
+.settings-button:focus-visible {
+  outline: 2px solid #c7e0ff;
+  outline-offset: 3px;
+}
+
 .footnote {
   margin: 12px 2px 0;
   color: var(--muted);

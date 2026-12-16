@@ -4,10 +4,15 @@ const tabLabel = document.getElementById("tabLabel");
 const errorText = document.getElementById("errorText");
 const toggleBtn = document.getElementById("toggleBtn");
 const buttonLabel = document.getElementById("buttonLabel");
+const settingsBtn = document.getElementById("settingsBtn");
 
 let session = { active: false, status: "idle", tabId: null, lastError: null };
 let activeTab = null;
 let busy = false;
+
+settingsBtn.addEventListener("click", () => {
+  chrome.runtime.openOptionsPage();
+});
 
 toggleBtn.addEventListener("click", async () => {
   if (busy) return;
