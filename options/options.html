@@ -16,36 +16,123 @@
 
       <form id="settingsForm">
         <section class="card">
-          <label class="field" for="elevenlabsApiKey">
-            <span class="field-label">ElevenLabs API Key</span>
-            <input
-              type="password"
-              id="elevenlabsApiKey"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="xi-..."
-            />
-            <span class="hint">
-              Used for speech-to-text.
-              <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noreferrer">Get an API key</a>
-            </span>
+          <h2>Pipeline &amp; API keys</h2>
+          <p class="help">
+            Choose who transcribes and who translates. OpenRouter-only uses one API key for both;
+            ElevenLabs + OpenRouter uses ElevenLabs Scribe for speech-to-text and OpenRouter for translation.
+          </p>
+
+          <label class="field" for="provider">
+            <span class="field-label">Pipeline</span>
+            <select id="provider">
+              <option value="elevenlabs_openrouter">ElevenLabs (STT) + OpenRouter (translate)</option>
+              <option value="openrouter_only">OpenRouter only (STT + translate)</option>
+            </select>
+            <span class="hint" id="providerHint"></span>
           </label>
-        </section>
-        <section class="card">
-        <label class="field" for="openrouterApiKey">
-          <span class="field-label">OpenRouter API Key</span>
-          <input
-            type="password"
-            id="openrouterApiKey"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="sk-or-..."
-          />
-          <span class="hint">
-            Used for translation.
-            <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">Get an API key</a>
-            </span>
-          </label>
+
+          <div id="elevenlabsFields" class="provider-block">
+            <label class="field" for="elevenlabsApiKey">
+              <span class="field-label">ElevenLabs API Key</span>
+              <input
+                type="password"
+                id="elevenlabsApiKey"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="xi-..."
+              />
+              <span class="hint">
+                Used for speech-to-text.
+                <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noreferrer">Get an API key</a>
+              </span>
+            </label>
+
+            <label class="field" for="elevenlabsModel">
+              <span class="field-label">ElevenLabs STT model</span>
+              <input
+                type="text"
+                id="elevenlabsModel"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="scribe_v2"
+              />
+              <span class="hint">Default: <code>scribe_v2</code>.</span>
+            </label>
+          </div>
+
+          <div id="openrouterFields" class="provider-block">
+            <label class="field" for="openrouterApiKey">
+              <span class="field-label">OpenRouter API Key</span>
+              <input
+                type="password"
+                id="openrouterApiKey"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="sk-or-..."
+              />
+              <span class="hint">
+                Used for translation (and STT when using OpenRouter only).
+                <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer">Get an API key</a>
+              </span>
+            </label>
+
+            <label class="field" for="openrouterModel">
+              <span class="field-label">OpenRouter translation model</span>
+              <input
+                type="text"
+                id="openrouterModel"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="openai/gpt-4o-mini"
+              />
+              <span class="hint">
+                Default: <code>openai/gpt-4o-mini</code>. Browse models at
+                <a href="https://openrouter.ai/models" target="_blank" rel="noreferrer">openrouter.ai/models</a>.
+              </span>
+            </label>
+
+            <label class="field" id="openrouterSttField" for="openrouterSttModel">
+              <span class="field-label">OpenRouter STT model</span>
+              <input
+                type="text"
+                id="openrouterSttModel"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="openai/gpt-4o-transcribe"
+              />
+              <span class="hint">
+                Default: <code>openai/gpt-4o-transcribe</code> (used when Pipeline is OpenRouter only).
+              </span>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field" for="targetLanguage">
+              <span class="field-label">Target language</span>
+              <input type="text" id="targetLanguage" placeholder="English" />
+            </label>
+            <label class="field" for="sourceLanguage">
+              <span class="field-label">Source language</span>
+              <select id="sourceLanguage">
+                <option value="auto">Auto-detect</option>
+                <option value="en">English</option>
+                <option value="ja">Japanese</option>
+                <option value="ko">Korean</option>
+                <option value="zh">Chinese</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+                <option value="pt">Portuguese</option>
+                <option value="ru">Russian</option>
+                <option value="ar">Arabic</option>
+                <option value="hi">Hindi</option>
+                <option value="it">Italian</option>
+                <option value="vi">Vietnamese</option>
+                <option value="th">Thai</option>
+                <option value="id">Indonesian</option>
+              </select>
+            </label>
+          </div>
         </section>
         <section class="card">
           <h2 id="timingHeading">Sentence timing</h2>
@@ -194,6 +281,7 @@
 
         <div class="actions">
           <button type="submit" class="primary" id="saveBtn">Save settings</button>
+          <button type="button" class="ghost" id="resetBtn">Reset defaults</button>
           <span id="saveStatus" class="save-status" role="status" aria-live="polite"></span>
         </div>
       </form>

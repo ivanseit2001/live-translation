@@ -1,94 +1,150 @@
-#livetranslate-overlay-root {
-  all: initial !important;
+#rts-overlay-root {
+  all: initial;
   position: fixed !important;
-  inset: auto 0 7vh !important;
-  z-index: 2147483647 !important;
-  display: flex !important;
-  justify-content: center !important;
-  box-sizing: border-box !important;
-  padding: 0 16px !important;
+  z-index: 2147483646 !important;
   pointer-events: none !important;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-  color: #fff !important;
+  box-sizing: border-box !important;
+  font-synthesis: none !important;
 }
 
-#livetranslate-overlay-root[hidden] {
+#rts-overlay-root.rts-pos-bottom {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: var(--rts-offset, 48px) !important;
+  top: auto !important;
+  right: auto !important;
+}
+
+#rts-overlay-root.rts-pos-top {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  top: var(--rts-offset, 48px) !important;
+  bottom: auto !important;
+  right: auto !important;
+}
+
+#rts-overlay-root.rts-pos-custom {
+  transform: none !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+
+#rts-overlay-root .rts-panel {
+  width: var(--rts-width, 80vw) !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: var(--rts-padding, 14px) !important;
+  border-radius: var(--rts-radius, 10px) !important;
+  background: var(--rts-bg, rgba(0, 0, 0, 0.72)) !important;
+  color: var(--rts-color, #ffffff) !important;
+  font-family: var(--rts-font, Georgia, "Times New Roman", serif) !important;
+  font-size: var(--rts-size, 22px) !important;
+  line-height: 1.35 !important;
+  text-align: var(--rts-align, center) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(2px);
+  pointer-events: auto !important;
+  cursor: grab !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  touch-action: none !important;
+}
+
+#rts-overlay-root.rts-interacting .rts-panel {
+  cursor: grabbing !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
+  outline: 1px solid rgba(255, 255, 255, 0.28) !important;
+}
+
+#rts-overlay-root .rts-chrome {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: -4px 0 8px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  opacity: 0.55 !important;
+  font-weight: 600 !important;
+  font-family: system-ui, sans-serif !important;
+  pointer-events: none !important;
+}
+
+#rts-overlay-root .rts-lines {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--rts-gap, 8px) !important;
+  pointer-events: none !important;
+}
+
+#rts-overlay-root .rts-line {
+  display: block !important;
+  animation: rts-fade-in 220ms ease-out;
+}
+
+#rts-overlay-root .rts-translation {
+  display: block !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+}
+
+#rts-overlay-root .rts-original {
+  display: block !important;
+  margin-top: 2px !important;
+  font-size: 0.78em !important;
+  opacity: 0.72 !important;
+  font-weight: 400 !important;
+}
+
+#rts-overlay-root .rts-idle .rts-translation {
+  font-weight: 500 !important;
+  opacity: 0.85 !important;
+}
+
+#rts-overlay-root .rts-resize {
+  position: absolute !important;
+  top: 8px !important;
+  right: 0 !important;
+  bottom: 8px !important;
+  width: 14px !important;
+  cursor: ew-resize !important;
+  pointer-events: auto !important;
+  border-radius: 0 var(--rts-radius, 10px) var(--rts-radius, 10px) 0 !important;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(255, 255, 255, 0.22) 100%
+  ) !important;
+}
+
+#rts-overlay-root .rts-resize::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 50% !important;
+  right: 4px !important;
+  width: 3px !important;
+  height: 22px !important;
+  transform: translateY(-50%) !important;
+  border-radius: 2px !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+}
+
+#rts-overlay-root.rts-hidden {
   display: none !important;
 }
 
-#livetranslate-overlay-root .livetranslate-overlay {
-  position: relative !important;
-  box-sizing: border-box !important;
-  width: min(800px, 90vw) !important;
-  padding: 14px 48px 16px 20px !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  border-radius: 12px !important;
-  background: rgba(15, 18, 25, 0.9) !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.38) !important;
-  backdrop-filter: blur(8px) !important;
-  pointer-events: auto !important;
-  text-align: center !important;
-}
-
-#livetranslate-overlay-root .livetranslate-overlay-label {
-  display: block !important;
-  margin-bottom: 6px !important;
-  color: #a8b5ca !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.12em !important;
-  line-height: 1.2 !important;
-  text-transform: uppercase !important;
-}
-
-#livetranslate-overlay-root .livetranslate-overlay-text {
-  display: block !important;
-  margin: 0 !important;
-  color: #fff !important;
-  font-size: clamp(18px, 2.4vw, 30px) !important;
-  font-weight: 600 !important;
-  line-height: 1.4 !important;
-  overflow-wrap: anywhere !important;
-  white-space: pre-wrap !important;
-}
-
-#livetranslate-overlay-root .livetranslate-overlay-close {
-  position: absolute !important;
-  top: 8px !important;
-  right: 8px !important;
-  display: grid !important;
-  width: 32px !important;
-  height: 32px !important;
-  place-items: center !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: #d7deea !important;
-  font: inherit !important;
-  font-size: 22px !important;
-  line-height: 1 !important;
-  cursor: pointer !important;
-}
-
-#livetranslate-overlay-root .livetranslate-overlay-close:hover {
-  background: rgba(255, 255, 255, 0.12) !important;
-  color: #fff !important;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  #livetranslate-overlay-root:not([hidden]) .livetranslate-overlay {
-    animation: livetranslate-overlay-enter 180ms ease-out both;
+@keyframes rts-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
-
-  @keyframes livetranslate-overlay-enter {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

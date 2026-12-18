@@ -1,4 +1,4 @@
-import { getSettings, getSessionState, setSessionState, getSttProvider } from "./storage.js";
+import { getSettings, getSessionState, setSessionState, getSttProvider, pipelineLabel } from "./storage.js";
 import { transcribeAudio, translateText } from "./api.js";
 
 const OFFSCREEN_URL = "offscreen/offscreen.html";
@@ -168,6 +168,9 @@ async function startCapture(requestedTabId) {
     throw new Error("Cannot capture this page. Open a normal site like YouTube or Twitch.");
   }
 
+  // Overlay injection needs optional host access for this origin (granted from the popup).
+  await assertSiteAccess(tab.url);
+
   const session = await getSessionState();
   if (session.active) {
     await stopCapture();
@@ -195,12 +198,14 @@ async function startCapture(requestedTabId) {
     throw new Error(startResult.error || "Offscreen capture failed to start");
   }
 
+  await ensureOverlay(tabId, settings);
+
   await setSessionState({
     active: true,
     tabId,
     status: "listening",
     lastError: null,
-    lastDetail: "Capturing tab audio",
+    lastDetail: `Using ${pipelineLabel(settings)}`,
     audioMsProcessed: 0,
     chunksProcessed: 0
   });
@@ -211,17 +216,17 @@ async function startCapture(requestedTabId) {
 
 async function stopCapture() {
   try {
-    const result = await chrome.runtime.sendMessage({ type: "OFFSCREEN_STOP" });
-    if (result?.ok === false) {
-      throw new Error(result.error || "Audio capture could not be stopped.");
-    }
-  } catch (err) {
-    const contexts = await chrome.runtime.getContexts({
-      contextTypes: ["OFFSCREEN_DOCUMENT"],
-      documentUrls: [chrome.runtime.getURL(OFFSCREEN_URL)]
-    });
-    if (contexts.length) {
-      throw new Error(`Could not stop audio capture: ${err?.message || String(err)}`);
+    await chrome.runtime.sendMessage({ type: "OFFSCREEN_STOP" });
+  } catch {
+    // offscreen may already be gone
+  }
+
+  const session = await getSessionState();
+  if (session.tabId != null) {
+    try {
+      await chrome.tabs.sendMessage(session.tabId, { type: "OVERLAY_CLEAR" });
+    } catch {
+      // tab closed or no content script
     }
   }
 
@@ -427,3 +432,25 @@ async function notifyOverlayStatus(statusName) {
     // ignore — overlay may not be ready yet
   }
 }
+
+chrome.storage.onChanged.addListener(async (_changes, area) => {
+  if (area !== "sync") return;
+  const session = await getSessionState();
+  if (!session.active || session.tabId == null) return;
+  const settings = await getSettings();
+  try {
+    await chrome.tabs.sendMessage(session.tabId, {
+      type: "OVERLAY_STYLE",
+      settings: pickDisplaySettings(settings)
+    });
+  } catch {
+    // ignore
+  }
+});
+
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const session = await getSessionState();
+  if (session.active && session.tabId === tabId) {
+    await stopCapture();
+  }
+});

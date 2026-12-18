@@ -1,14 +1,25 @@
-import { getSettings, saveSettings } from "../backend/storage.js";
+import { DEFAULT_SETTINGS, getSettings, saveSettings } from "../backend/storage.js";
 
 const form = document.getElementById("settingsForm");
 const saveButton = document.getElementById("saveBtn");
+const resetButton = document.getElementById("resetBtn");
 const saveStatus = document.getElementById("saveStatus");
 const opacityValue = document.getElementById("opacityValue");
 const preview = document.getElementById("preview");
+const providerSelect = document.getElementById("provider");
+const providerHint = document.getElementById("providerHint");
+const elevenlabsFields = document.getElementById("elevenlabsFields");
+const openrouterSttField = document.getElementById("openrouterSttField");
 
 const fields = [
+  "provider",
   "elevenlabsApiKey",
+  "elevenlabsModel",
   "openrouterApiKey",
+  "openrouterModel",
+  "openrouterSttModel",
+  "sourceLanguage",
+  "targetLanguage",
   "silenceDelayMs",
   "minChunkMs",
   "maxChunkMs",
@@ -44,8 +55,8 @@ const numberFields = new Set([
 
 let layoutMeta = {
   overlayUseCustomPos: false,
-  overlayLeftPct: 10,
-  overlayTopPct: 70
+  overlayLeftPct: DEFAULT_SETTINGS.overlayLeftPct,
+  overlayTopPct: DEFAULT_SETTINGS.overlayTopPct
 };
 
 async function loadSettings() {
@@ -54,23 +65,25 @@ async function loadSettings() {
     overlayUseCustomPos: Boolean(settings.overlayUseCustomPos) || settings.position === "custom",
     overlayLeftPct: Number.isFinite(Number(settings.overlayLeftPct))
       ? Number(settings.overlayLeftPct)
-      : 10,
+      : DEFAULT_SETTINGS.overlayLeftPct,
     overlayTopPct: Number.isFinite(Number(settings.overlayTopPct))
       ? Number(settings.overlayTopPct)
-      : 70
+      : DEFAULT_SETTINGS.overlayTopPct
   };
 
   for (const key of fields) {
     const element = document.getElementById(key);
+    if (!element) continue;
     if (element.type === "checkbox") {
       element.checked = Boolean(settings[key]);
     } else if (key === "position") {
       element.value = layoutMeta.overlayUseCustomPos ? "custom" : settings.position || "bottom";
     } else {
-      element.value = settings[key] ?? "";
+      element.value = settings[key] ?? DEFAULT_SETTINGS[key] ?? "";
     }
   }
 
+  updateProviderUI();
   updatePreview();
 }
 
@@ -78,13 +91,31 @@ function readForm() {
   const data = {};
   for (const key of fields) {
     const element = document.getElementById(key);
+    if (!element) continue;
     if (element.type === "checkbox") {
       data[key] = element.checked;
     } else if (numberFields.has(key)) {
       data[key] = Number(element.value);
+    } else if (key.endsWith("ApiKey") || key.endsWith("Model")) {
+      data[key] = element.value.trim();
     } else {
-      data[key] = key.endsWith("ApiKey") ? element.value.trim() : element.value;
+      data[key] = element.value;
     }
+  }
+
+  if (!data.targetLanguage || !data.targetLanguage.trim()) {
+    data.targetLanguage = DEFAULT_SETTINGS.targetLanguage;
+  } else {
+    data.targetLanguage = data.targetLanguage.trim();
+  }
+  if (!data.elevenlabsModel) {
+    data.elevenlabsModel = DEFAULT_SETTINGS.elevenlabsModel;
+  }
+  if (!data.openrouterModel) {
+    data.openrouterModel = DEFAULT_SETTINGS.openrouterModel;
+  }
+  if (!data.openrouterSttModel) {
+    data.openrouterSttModel = DEFAULT_SETTINGS.openrouterSttModel;
   }
 
   data.overlayUseCustomPos = data.position === "custom";
@@ -93,6 +124,22 @@ function readForm() {
     data.overlayTopPct = layoutMeta.overlayTopPct;
   }
   return data;
+}
+
+function updateProviderUI() {
+  const provider = providerSelect.value;
+  const usesElevenLabs = provider === "elevenlabs_openrouter";
+
+  elevenlabsFields.classList.toggle("is-hidden", !usesElevenLabs);
+  openrouterSttField.classList.toggle("is-hidden", usesElevenLabs);
+
+  if (usesElevenLabs) {
+    providerHint.textContent =
+      "Uses ElevenLabs Scribe for speech-to-text, then OpenRouter for translation. Needs ElevenLabs + OpenRouter keys.";
+  } else {
+    providerHint.textContent =
+      "Uses OpenRouter for both speech-to-text and translation. Only an OpenRouter API key is required.";
+  }
 }
 
 function hexToRgb(hex) {
@@ -140,7 +187,12 @@ function updatePreview() {
 }
 
 form.addEventListener("input", updatePreview);
-form.addEventListener("change", updatePreview);
+form.addEventListener("change", (event) => {
+  if (event.target && event.target.id === "provider") {
+    updateProviderUI();
+  }
+  updatePreview();
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -156,6 +208,18 @@ form.addEventListener("submit", async (event) => {
     saveStatus.classList.add("error");
   } finally {
     saveButton.disabled = false;
+  }
+});
+
+resetButton.addEventListener("click", async () => {
+  saveStatus.classList.remove("error");
+  try {
+    await saveSettings(DEFAULT_SETTINGS);
+    await loadSettings();
+    saveStatus.textContent = "Defaults restored.";
+  } catch (error) {
+    saveStatus.textContent = `Could not reset settings: ${error.message || String(error)}`;
+    saveStatus.classList.add("error");
   }
 });
 

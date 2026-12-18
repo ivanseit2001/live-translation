@@ -68,6 +68,11 @@ h1 {
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
 }
 
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
 .field {
   display: grid;
   gap: 8px;
@@ -82,7 +87,8 @@ h1 {
   text-transform: uppercase;
 }
 
-input {
+input,
+select {
   width: 100%;
   padding: 11px 12px;
   border: 1px solid var(--line);
@@ -93,9 +99,26 @@ input {
   font: inherit;
 }
 
-input:focus {
+input:focus,
+select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(61, 184, 167, 0.16);
+}
+
+.provider-block {
+  margin-top: 4px;
+}
+
+.provider-block.is-hidden,
+.field.is-hidden {
+  display: none;
+}
+
+.hint code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
 }
 
 input[type="color"] {
@@ -247,6 +270,22 @@ input[type="range"] {
 .primary:disabled {
   cursor: wait;
   opacity: 0.7;
+}
+
+.ghost {
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ghost:hover {
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .save-status {

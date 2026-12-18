@@ -25,6 +25,10 @@ toggleBtn.addEventListener("click", async () => {
   clearError();
 
   try {
+    if (!shouldStop) {
+      // Ask only for the current site (not all URLs) so overlay injection is allowed.
+      await ensureSiteAccess(activeTab);
+    }
     const response = await chrome.runtime.sendMessage({
       type: shouldStop ? "STOP_CAPTURE" : "START_CAPTURE",
       tabId: activeTab?.id
@@ -46,6 +50,35 @@ toggleBtn.addEventListener("click", async () => {
     render();
   }
 });
+
+/** Request optional host access for this tab's origin only (user gesture). */
+async function ensureSiteAccess(tab) {
+  if (!tab?.id || !tab.url) {
+    throw new Error("No active tab found.");
+  }
+
+  let url;
+  try {
+    url = new URL(tab.url);
+  } catch {
+    throw new Error("Cannot capture this page. Open a normal site like YouTube or Twitch.");
+  }
+
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error("Cannot capture this page. Open a normal site like YouTube or Twitch.");
+  }
+
+  const originPattern = `${url.origin}/*`;
+  const already = await chrome.permissions.contains({ origins: [originPattern] });
+  if (already) return;
+
+  const granted = await chrome.permissions.request({ origins: [originPattern] });
+  if (!granted) {
+    throw new Error(
+      "Site access is required to show subtitles on this page. Click Start again and allow access."
+    );
+  }
+}
 
 chrome.runtime.onMessage.addListener((message) => {
   if (message?.type === "SESSION_UPDATED") refresh().catch(showConnectionError);
