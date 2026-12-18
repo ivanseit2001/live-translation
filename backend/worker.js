@@ -1,5 +1,5 @@
 import { getSettings, getSessionState, setSessionState, getSttProvider } from "./storage.js";
-import { choose_provider as transcribeAudio, translateWithOpenAI as translateText } from "./api.js";
+import { transcribeAudio, translateText } from "./api.js";
 
 const OFFSCREEN_URL = "offscreen/offscreen.html";
 const OFFSCREEN_ONLY = new Set(["OFFSCREEN_START", "OFFSCREEN_STOP", "OFFSCREEN_PING"]);
@@ -136,6 +136,23 @@ function pickDisplaySettings(settings) {
 
 async function startCapture(requestedTabId) {
   const settings = await getSettings();
+
+  if (settings.provider === "elevenlabs_openrouter") {
+    if (!settings.elevenlabsApiKey) {
+      throw new Error("ElevenLabs API key is missing. Add it in Options, or switch to OpenRouter only.");
+    }
+    if (!settings.openrouterApiKey) {
+      throw new Error("OpenRouter API key is missing. Add it in Options.");
+    }
+  } else if (settings.provider === "openrouter_only") {
+    if (!settings.openrouterApiKey) {
+      throw new Error("OpenRouter API key is missing. Add it in Options.");
+    }
+  } else {
+    throw new Error(
+      "Unknown pipeline. Choose ElevenLabs + OpenRouter or OpenRouter only in Options."
+    );
+  }
 
   const tabId = requestedTabId ?? (await getActiveTabId());
   if (tabId == null) throw new Error("No active tab found.");
