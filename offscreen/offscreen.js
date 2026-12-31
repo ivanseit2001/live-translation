@@ -7,14 +7,17 @@
  */
 
 const DEFAULT_CONFIG = {
-  silenceDelayMs: 900,
-  minChunkMs: 1000,
-  maxChunkMs: 8000
+  silenceDelayMs: 550,
+  minChunkMs: 600,
+  maxChunkMs: 4500
 };
 
-// Tab-capture RMS is often quieter than mic input.
+// Base thresholds for quiet tabs; adaptive noise floor raises these on BGM/noisy streams.
 const SPEECH_THRESHOLD = 0.008;
 const SILENCE_THRESHOLD = 0.004;
+const NOISE_FLOOR_MIN = 0.003;
+const NOISE_FLOOR_MAX = 0.025;
+const NOISE_WINDOW_SAMPLES = 40; // ~4s at 100ms monitor interval
 const MONITOR_MS = 100;
 
 let stream = null;
@@ -23,6 +26,7 @@ let audioContext = null;
 let analyser = null;
 let mediaRecorder = null;
 let recordedChunks = [];
+let rmsHistory = [];
 let recordingStartedAt = 0;
 let silenceTimer = null;
 let monitorTimer = null;
@@ -153,10 +157,25 @@ function beginRecorder() {
   };
 
   try {
-    mediaRecorder.start(250);
+    mediaRecorder.start(100);
   } catch (error) {
     sendStatus("error", error?.message || String(error));
   }
+}
+
+function estimateNoiseFloor(rms) {
+  //Added estimateNoiseFloor(rms) using the 20th percentile of a 4-second rolling RMS window (NOISE_WINDOW_SAMPLES = 40, clamped between 0.003 and 0.025),
+  //raising silenceThreshold and speechThreshold dynamically on streams with background music or ambient noise so pauses still flush before maxChunkMs.
+  rmsHistory.push(rms);
+  if (rmsHistory.length > NOISE_WINDOW_SAMPLES) {
+    rmsHistory.shift();
+  }
+  if (rmsHistory.length < 5) {
+    return NOISE_FLOOR_MIN;
+  }
+  const sorted = [...rmsHistory].sort((a, b) => a - b);
+  const p20 = sorted[Math.floor(sorted.length * 0.2)];
+  return Math.min(NOISE_FLOOR_MAX, Math.max(NOISE_FLOOR_MIN, p20));
 }
 
 function monitorLevels() {
@@ -173,13 +192,16 @@ function monitorLevels() {
     }
 
     const rms = computeRms(data);
+    const noiseFloor = estimateNoiseFloor(rms);
+    const silenceThreshold = Math.max(SILENCE_THRESHOLD, noiseFloor * 1.45);
+    const speechThreshold = Math.max(SPEECH_THRESHOLD, noiseFloor * 2.0);
     const elapsed = Date.now() - recordingStartedAt;
 
-    if (rms >= SPEECH_THRESHOLD) {
+    if (rms >= speechThreshold) {
       speechActive = true;
       clearTimeout(silenceTimer);
       silenceTimer = null;
-    } else if (speechActive && rms <= SILENCE_THRESHOLD) {
+    } else if (speechActive && rms <= silenceThreshold) {
       if (!silenceTimer) {
         silenceTimer = setTimeout(() => {
           flushRecorder("silence");
@@ -277,6 +299,7 @@ function stopCapture() {
   }
   mediaRecorder = null;
   recordedChunks = [];
+  rmsHistory = [];
 
   if (audioContext) {
     try {

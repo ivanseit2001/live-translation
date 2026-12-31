@@ -3,8 +3,11 @@ import { transcribeAudio, translateText } from "./api.js";
 
 const OFFSCREEN_URL = "offscreen/offscreen.html";
 const OFFSCREEN_ONLY = new Set(["OFFSCREEN_START", "OFFSCREEN_STOP", "OFFSCREEN_PING"]);
-/** Serialize chunk processing so overlay lines stay in spoken order. */
-let chunkQueue = Promise.resolve();
+/** Serialize STT and translation separately so chunk N+1 can transcribe while chunk N translates. */
+let sttQueue = Promise.resolve();
+let translateQueue = Promise.resolve();
+let activeSttCount = 0;
+let pendingTranslationCount = 0;
 
 chrome.runtime.onInstalled.addListener(() => {
   console.log("Live Translation installed");
@@ -32,39 +35,82 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         });
   return true; // Keep the message channel open for async response
 });
-async function finishWithTranslation(tabId, transcript, settings) {
-  await setSessionState({
-    status: "translating",
-    lastDetail: `Translating: ${transcript.slice(0, 80)}`
-  });
-  broadcastToPopup({ type: "SESSION_UPDATED" });
-
-  const translation = await translateText(transcript, settings);
-
-  const entry = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    original: transcript,
-    translation: translation || transcript,
-    showOriginal: settings.showOriginal
-  };
-
-  await pushOverlay(tabId, entry, settings);
-
-  await setSessionState({
-    status: "listening",
-    lastError: null,
-    lastDetail: `Shown: ${(translation || transcript).slice(0, 80)}`
-  });
-  broadcastToPopup({ type: "SESSION_UPDATED" });
-  return { ok: true, transcript, translation };
+function createEntryId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
-async function pushOverlay(tabId, entry, settings) {
-  const payload = {
-    type: "OVERLAY_PUSH",
-    entry,
-    settings: pickDisplaySettings(settings)
+
+async function queuePendingAndTranslate(tabId, transcript, settings, awaitTranslation = false) {
+  const entryId = createEntryId();
+  const pendingEntry = {
+    id: entryId,
+    original: transcript,
+    translation: settings.showOriginal ? "Translating…" : transcript,
+    showOriginal: settings.showOriginal,
+    pending: true
   };
 
+  await pushOverlay(tabId, pendingEntry, settings);
+
+  pendingTranslationCount += 1;
+  const job = translateQueue.then(() =>
+    finishWithTranslation(tabId, entryId, transcript, settings)
+  );
+  translateQueue = job.catch(async (err) => {
+    console.error(err);
+    const text = err?.message || String(err);
+    const current = await getSessionState();
+    if (current.active) {
+      await setSessionState({ status: "error", lastError: text });
+      broadcastToPopup({ type: "SESSION_UPDATED" });
+    }
+  });
+  return awaitTranslation ? translateQueue : { ok: true, transcript, queuedTranslation: true };
+}
+
+async function finishWithTranslation(tabId, entryId, transcript, settings) {
+  try {
+    const before = await getSessionState();
+    if (!before.active || before.tabId !== tabId) {
+      return { ok: false, skipped: true };
+    }
+
+    await setSessionState({
+      status: activeSttCount > 0 ? "transcribing" : "translating",
+      lastDetail: `Translating: ${transcript.slice(0, 80)}`
+    });
+    broadcastToPopup({ type: "SESSION_UPDATED" });
+
+    const translation = await translateText(transcript, settings);
+
+    const after = await getSessionState();
+    if (!after.active || after.tabId !== tabId) {
+      return { ok: false, skipped: true };
+    }
+
+    const finalEntry = {
+      id: entryId,
+      original: transcript,
+      translation: translation || transcript,
+      showOriginal: settings.showOriginal,
+      pending: false
+    };
+
+    await updateOverlay(tabId, finalEntry, settings);
+
+    const remaining = Math.max(0, pendingTranslationCount - 1);
+    await setSessionState({
+      status: activeSttCount > 0 ? "transcribing" : remaining > 0 ? "translating" : "listening",
+      lastError: null,
+      lastDetail: `Shown: ${(translation || transcript).slice(0, 80)}`
+    });
+    broadcastToPopup({ type: "SESSION_UPDATED" });
+    return { ok: true, transcript, translation };
+  } finally {
+    pendingTranslationCount = Math.max(0, pendingTranslationCount - 1);
+  }
+}
+
+async function sendOverlayMessage(tabId, payload, settings) {
   try {
     await chrome.tabs.sendMessage(tabId, payload);
     return;
@@ -74,6 +120,30 @@ async function pushOverlay(tabId, entry, settings) {
 
   await ensureOverlay(tabId, settings);
   await chrome.tabs.sendMessage(tabId, payload);
+}
+
+async function pushOverlay(tabId, entry, settings) {
+  await sendOverlayMessage(
+    tabId,
+    {
+      type: "OVERLAY_PUSH",
+      entry,
+      settings: pickDisplaySettings(settings)
+    },
+    settings
+  );
+}
+
+async function updateOverlay(tabId, entry, settings) {
+  await sendOverlayMessage(
+    tabId,
+    {
+      type: "OVERLAY_UPDATE",
+      entry,
+      settings: pickDisplaySettings(settings)
+    },
+    settings
+  );
 }
 async function ensureOverlay(tabId, settings) {
   const payload = {
@@ -215,6 +285,9 @@ async function startCapture(requestedTabId) {
 }
 
 async function stopCapture() {
+  activeSttCount = 0;
+  pendingTranslationCount = 0;
+
   try {
     await chrome.runtime.sendMessage({ type: "OFFSCREEN_STOP" });
   } catch {
@@ -306,8 +379,9 @@ async function handleTextChunk(message) {
     return { ok: true, skipped: true };
   }
 
-  return finishWithTranslation(session.tabId, transcript, settings);
+  return queuePendingAndTranslate(session.tabId, transcript, settings, true);
 }
+
 async function handleAudioChunk(message) {
   const session = await getSessionState();
   if (!session.active || session.tabId == null) {
@@ -315,36 +389,53 @@ async function handleAudioChunk(message) {
   }
 
   const settings = await getSettings();
+  activeSttCount += 1;
   await setSessionState({ status: "transcribing", lastError: null });
   broadcastToPopup({ type: "SESSION_UPDATED" });
 
-  const bytes = base64ToUint8Array(message.base64);
-  const blob = new Blob([bytes], { type: message.mimeType || "audio/webm" });
-  const durationMs = Number(message.durationMs) || 0;
+  try {
+    const bytes = base64ToUint8Array(message.base64);
+    const blob = new Blob([bytes], { type: message.mimeType || "audio/webm" });
+    const durationMs = Number(message.durationMs) || 0;
 
-  if (blob.size < 2000) {
-    await setSessionState({ status: "listening" });
-    return { ok: true, skipped: true };
+    if (blob.size < 2000) {
+      if (pendingTranslationCount === 0) {
+        await setSessionState({ status: "listening" });
+      }
+      return { ok: true, skipped: true };
+    }
+
+    const transcript = await transcribeAudio(blob, settings);
+
+    // Count audio toward usage even if transcript is empty (STT still billed).
+    if (durationMs > 0) {
+      const latest = await getSessionState();
+      await setSessionState({
+        audioMsProcessed: (latest.audioMsProcessed || 0) + durationMs,
+        chunksProcessed: (latest.chunksProcessed || 0) + 1
+      });
+    }
+
+    const latestAfterStt = await getSessionState();
+    if (!latestAfterStt.active || latestAfterStt.tabId !== session.tabId) {
+      return { ok: true, skipped: true };
+    }
+
+    if (!transcript) {
+      await setSessionState({
+        status: pendingTranslationCount > 0 ? "translating" : "listening",
+        lastDetail: "No speech detected in last chunk"
+      });
+      broadcastToPopup({ type: "SESSION_UPDATED" });
+      return { ok: true, skipped: true };
+    }
+
+    // Show the transcript immediately and let translation run asynchronously
+    // so the next audio chunk can start STT without waiting for OpenRouter.
+    return await queuePendingAndTranslate(session.tabId, transcript, settings, false);
+  } finally {
+    activeSttCount = Math.max(0, activeSttCount - 1);
   }
-
-  const transcript = await transcribeAudio(blob, settings);
-
-  // Count audio toward usage even if transcript is empty (STT still billed).
-  if (durationMs > 0) {
-    await setSessionState({
-      audioMsProcessed: (session.audioMsProcessed || 0) + durationMs,
-      chunksProcessed: (session.chunksProcessed || 0) + 1
-    });
-  }
-
-  if (!transcript) {
-    await setSessionState({ status: "listening", lastDetail: "No speech detected in last chunk" });
-    broadcastToPopup({ type: "SESSION_UPDATED" });
-    return { ok: true, skipped: true };
-  }
-
-  const result = await finishWithTranslation(session.tabId, transcript, settings);
-  return result;
 }
 
 function base64ToUint8Array(base64) {
@@ -367,30 +458,35 @@ async function handleMessage(message){
       return stopCapture();
 
     case "AUDIO_CHUNK": {
-      const job = chunkQueue.then(() => handleAudioChunk(message));
-      chunkQueue = job.catch(() => {});
+      const job = sttQueue.then(() => handleAudioChunk(message));
+      sttQueue = job.catch(() => {});
       return job;
     }
 
-    case "TEXT_CHUNK": {
-      const job = chunkQueue.then(() => handleTextChunk(message));
-      chunkQueue = job.catch(() => {});
-      return job;
-    }
+    case "TEXT_CHUNK":
+      return handleTextChunk(message);
 
-    case "OFFSCREEN_STATUS":
+    case "OFFSCREEN_STATUS": {
+      const effectiveStatus =
+        message.status === "listening" && (activeSttCount > 0 || pendingTranslationCount > 0)
+          ? activeSttCount > 0
+            ? "transcribing"
+            : "translating"
+          : message.status;
+
       await setSessionState({
-        ...(message.status === "idle" || message.status === "error"
+        ...(effectiveStatus === "idle" || effectiveStatus === "error"
           ? { active: false, tabId: null }
           : {}),
-        status: message.status,
+        status: effectiveStatus,
         lastError: message.error || null
       });
-      if (message.status === "listening" || message.status === "transcribing" || message.status === "processing") {
-        await notifyOverlayStatus(message.status);
+      if (effectiveStatus === "listening" || effectiveStatus === "transcribing" || effectiveStatus === "processing") {
+        await notifyOverlayStatus(effectiveStatus);
       }
       broadcastToPopup({ type: "SESSION_UPDATED" });
       return { ok: true };
+    }
 
 
     case "OFFSCREEN_HEARTBEAT":

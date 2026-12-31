@@ -320,8 +320,10 @@
           settings.showOriginal && entry.original
             ? `<span class="rts-original">${escapeHtml(entry.original)}</span>`
             : "";
-        return `<div class="rts-line" data-id="${escapeAttr(entry.id)}">
-          <span class="rts-translation">${translation}</span>
+        const pendingClass = entry.pending ? " rts-pending" : "";
+        const pendingStyle = entry.pending ? ' style="opacity:0.72;font-style:italic;"' : "";
+        return `<div class="rts-line${pendingClass}" data-id="${escapeAttr(entry.id)}">
+          <span class="rts-translation"${pendingStyle}>${translation}</span>
           ${original}
         </div>`;
       })
@@ -350,6 +352,14 @@
     render();
   }
 
+  function updateEntry(entry) {
+    if (!entry?.id) return;
+    const target = lines.find((item) => item.id === entry.id);
+    if (!target) return;
+    Object.assign(target, entry);
+    render();
+  }
+
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     switch (message?.type) {
       case "OVERLAY_RESET":
@@ -362,6 +372,11 @@
       case "OVERLAY_PUSH":
         if (message.settings) applySettings(message.settings);
         pushEntry(message.entry);
+        sendResponse({ ok: true });
+        break;
+      case "OVERLAY_UPDATE":
+        if (message.settings) applySettings(message.settings);
+        updateEntry(message.entry);
         sendResponse({ ok: true });
         break;
       case "OVERLAY_STYLE":

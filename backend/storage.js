@@ -30,9 +30,9 @@ export const DEFAULT_SETTINGS = {
   targetLanguage: "English",
 
   // Capture / sentence timing
-  silenceDelayMs: 900,
-  minChunkMs: 1000,
-  maxChunkMs: 8000,
+  silenceDelayMs: 550,
+  minChunkMs: 600,
+  maxChunkMs: 4500,
   showOriginal: true,
 
   // Overlay display

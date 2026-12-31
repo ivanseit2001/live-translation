@@ -105,6 +105,11 @@
   opacity: 0.85 !important;
 }
 
+#rts-overlay-root .rts-pending .rts-translation {
+  opacity: 0.72 !important;
+  font-style: italic !important;
+}
+
 #rts-overlay-root .rts-resize {
   position: absolute !important;
   top: 8px !important;
